@@ -81,6 +81,6 @@ docs/            design notes, workflow checklist, Supabase schema
 Unit tests live in `__tests__/` (Jest + jest-expo) and cover the domain logic. Database tests (`__tests__/workoutDb.test.ts`) run the real migrations and repositories on Node's built-in SQLite (`node:sqlite`, Node 22.13+), so no extra dependency is needed. Run `npm test` before every commit.
 New features follow the checklist in [`docs/FEATURE_WORKFLOW.md`](docs/FEATURE_WORKFLOW.md).
 
-See [`docs/DESIGN.md`](docs/DESIGN.md) for design notes.
+See [`docs/DESIGN.md`](docs/DESIGN.md) for design notes
 
 Deploying to a phone (OTA updates + weekly re-install): [`docs/DEPLOY.md`](docs/DEPLOY.md).
