@@ -3,6 +3,11 @@
 Each release lists only what changed since the previous release. `npm run release` publishes the matching
 `## v<version>` section as the GitHub release notes.
 
+## v1.32.2 — 2026-11-28
+### Changed
+- **Removed the routine widget and workout Live Activity** so iOS builds can be signed with a free Personal Team without the required App Group entitlement.
+- **Regenerated the iOS project** without the Expo widget extension; normal workout logging and HealthKit synchronization remain available.
+
 ## v1.32.1 — 2026-11-16
 ### Changed
 - **Calendar days no longer show the task-due dot.** Only the dumbbell marks workout days; the "Task due" legend entry is gone.

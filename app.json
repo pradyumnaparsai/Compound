@@ -3,7 +3,7 @@
     "name": "Compound",
     "slug": "compound",
     "scheme": "compound",
-    "version": "1.32.1",
+    "version": "1.32.2",
     "runtimeVersion": "7",
     "updates": {
       "requestHeaders": {
@@ -16,7 +16,7 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": false,
-      "appleTeamId": "3264875TR6",
+      "appleTeamId": "DYJ7QG3F3M",
       "bundleIdentifier": "com.productivitybooster.app"
     },
     "plugins": [
@@ -61,13 +61,7 @@
         }
       ],
       "expo-secure-store",
-      "expo-video",
-      [
-        "expo-widgets",
-        {
-          "widgets": []
-        }
-      ]
+      "expo-video"
     ],
     "experiments": {
       "typedRoutes": true
