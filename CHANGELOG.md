@@ -6,7 +6,7 @@ Each release lists only what changed since the previous release. `npm run releas
 ## v1.33.3 — 2026-11-28
 ### Changed
 - **Switch prep rescheduled.** Nov 16–17 stay as they were (checks kept). Nov 18–22 and Nov 27 are now rest days with no catch-up, and the plan restarts on Nov 28 with what was due on Nov 18. Study now runs to Dec 23, the 12 mocks fall between Dec 25 and Jan 11, and the rest day is Jan 8.
-- **Common DSA topics filled in** (same weekday slots and load; Nov 16–17 and Nov 28–29 untouched). Added Reorder List (linked lists), Validate BST and Kth Smallest in a BST, Permutations (backtracking), Word Search II (trie + backtracking) and Longest Palindromic Substring (strings). Replaced Split Array Largest Sum (same pattern as Koko), Zigzag Level Order, K Closest Points, Bus Routes, Kth Element of Two Sorted Arrays (duplicate of Median of Two Sorted Arrays) and Binary Subarrays With Sum.
+- **Common DSA topics filled in** (same weekday slots and load; Nov 16–17 and Nov 28–29 untouched). Added Reorder List (linked lists), Validate BST and Kth Smallest in a BST, Permutations (backtracking), Word Search II (trie + backtracking) and Longest Palindromic Substring (strings). Moved Split Array Largest Sum, Zigzag Level Order, K Closest Points and Bus Routes out of the weekday slots (they return as weekend extras below), and dropped Kth Element of Two Sorted Arrays (duplicate of Median of Two Sorted Arrays) and Binary Subarrays With Sum.
 ### Added
 - **Weekend extra problem** on seven study weekend days (30–40 min each, days stay under ~3 h): Min Stack (Nov 29), Split Array Largest Sum (Dec 5), Zigzag Level Order (Dec 6), Bus Routes (Dec 12), K Closest Points (Dec 13), N-Queens (Dec 19) and Single Number II (Dec 20).
 
