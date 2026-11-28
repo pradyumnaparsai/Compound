@@ -1,4 +1,4 @@
-/** Static content of the switch-prep plan (Nov 16, 2026 – Jan 5, 2027). Scheduling lives in `prepPlan.ts`. */
+/** Static content of the switch-prep plan (Nov 16, 2026 – Jan 11, 2027; Nov 18-27 rescheduled). Scheduling lives in `prepPlan.ts`. */
 
 export type Problem = { title: string; pattern: string };
 
@@ -28,7 +28,7 @@ export const DSA_WEEKS: DsaWeek[] = [
     core: [
       { title: 'Search in Rotated Sorted Array', pattern: 'Binary Search' },
       { title: 'Koko Eating Bananas', pattern: 'Binary Search on Answer' },
-      { title: 'Split Array Largest Sum', pattern: 'Binary Search on Answer' },
+      { title: 'Reorder List', pattern: 'Linked List: Find Middle + Reverse + Merge' },
       { title: 'Meeting Rooms II', pattern: 'Sorting + Heap' },
       { title: 'Next Greater Element I', pattern: 'Monotonic Stack' },
       { title: 'Largest Rectangle in Histogram', pattern: 'Monotonic Stack' },
@@ -41,9 +41,9 @@ export const DSA_WEEKS: DsaWeek[] = [
     ],
   },
   {
-    title: 'Trees, heaps, BFS and DFS',
+    title: 'Trees, BSTs, heaps, BFS and DFS',
     core: [
-      { title: 'Binary Tree Zigzag Level Order Traversal', pattern: 'BFS' },
+      { title: 'Validate Binary Search Tree', pattern: 'BST / Tree DFS with Bounds' },
       { title: 'Lowest Common Ancestor of a Binary Tree', pattern: 'Tree DFS' },
       { title: 'Binary Tree Maximum Path Sum', pattern: 'Tree DP' },
       { title: 'Serialize and Deserialize Binary Tree', pattern: 'Tree Design' },
@@ -54,7 +54,7 @@ export const DSA_WEEKS: DsaWeek[] = [
     ],
     ext: [
       { title: 'Word Ladder', pattern: 'BFS' },
-      { title: 'K Closest Points to Origin', pattern: 'Heap' },
+      { title: 'Kth Smallest Element in a BST', pattern: 'BST / Inorder (+ follow-up: frequent updates)' },
     ],
   },
   {
@@ -70,7 +70,7 @@ export const DSA_WEEKS: DsaWeek[] = [
       { title: 'Word Search', pattern: 'Backtracking' },
     ],
     ext: [
-      { title: 'Bus Routes', pattern: 'BFS on routes' },
+      { title: 'Permutations', pattern: 'Backtracking' },
       { title: 'Combination Sum', pattern: 'Backtracking' },
     ],
   },
@@ -92,16 +92,16 @@ export const DSA_WEEKS: DsaWeek[] = [
     ],
   },
   {
-    title: 'Greedy, intervals and company-tagged problems',
+    title: 'Greedy, intervals, tries + backtracking and strings',
     core: [
       { title: 'Gas Station', pattern: 'Greedy' },
       { title: 'Jump Game II', pattern: 'Greedy' },
       { title: 'Insert Interval', pattern: 'Intervals' },
       { title: 'Non-overlapping Intervals', pattern: 'Greedy' },
-      { title: 'Kth Element of Two Sorted Arrays', pattern: 'Binary Search' },
+      { title: 'Word Search II', pattern: 'Trie + Backtracking' },
       { title: 'Spiral Matrix', pattern: 'Matrix' },
       { title: 'Reorganize String', pattern: 'Heap / Greedy' },
-      { title: 'Binary Subarrays With Sum', pattern: 'Prefix Sum / Sliding Window' },
+      { title: 'Longest Palindromic Substring', pattern: 'Expand Around Center / String DP' },
     ],
     ext: [
       { title: 'Time Based Key-Value Store', pattern: 'Binary Search / Design' },
@@ -192,7 +192,7 @@ export const FUNDAMENTALS: { subject: string; areas: string }[] = [
   { subject: 'Production Engineering', areas: 'Observability, incident response, debugging, RCA, reliability' },
 ];
 
-/** Eight STAR stories; drafted two at a time from Dec 22 onwards. */
+/** Eight STAR stories; drafted two at a time from Dec 28 onwards. */
 export const STAR_STORIES: string[] = [
   'Technically challenging project you owned',
   'Production incident and root-cause analysis',

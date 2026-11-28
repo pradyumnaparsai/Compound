@@ -17,7 +17,7 @@ import {
   toggleTarget,
 } from '@/domain/prep';
 import { addFact, EMPTY_MEMORY } from '@/domain/memory';
-import { PREP_END, PREP_PLAN, PREP_START, WEDDING_BREAK, type PrepDay } from '@/domain/prepPlan';
+import { PREP_END, PREP_PLAN, PREP_START, RESCHEDULED, RESUME, WEDDING_BREAK, type PrepDay } from '@/domain/prepPlan';
 
 const day = (date: string) => PREP_PLAN.find((d) => d.date === date)!;
 const allKeys = (d: PrepDay) => new Set(d.items.flatMap(itemKeys));
@@ -26,20 +26,30 @@ describe('plan calendar', () => {
   const items = PREP_PLAN.flatMap((d) => d.items.map((i) => ({ ...i, date: d.date })));
   const isMain = (kind: string) => (i: { kind: string; badge?: string }) => i.kind === kind && !!i.badge?.startsWith('Day ');
 
-  it('spans Nov 16 - Jan 5 with no gaps or duplicates', () => {
+  it('spans Nov 16 - Jan 11 with no gaps or duplicates', () => {
     expect(PREP_START).toBe('2026-11-16');
-    expect(PREP_END).toBe('2027-01-05');
+    expect(PREP_END).toBe('2027-01-11');
     PREP_PLAN.forEach((d, i) => expect(d.date).toBe(addDays(PREP_START, i)));
-    expect(PREP_PLAN).toHaveLength(51);
+    expect(PREP_PLAN).toHaveLength(57);
   });
 
-  it('has 28 study days up to Dec 17, then 18 mock-phase days', () => {
+  it('has 28 study days (Nov 16-17, then Nov 28 - Dec 23), then 18 mock-phase days', () => {
     const study = PREP_PLAN.filter((d) => d.week !== null);
     expect(study).toHaveLength(28);
-    expect(study.every((d) => d.date <= '2026-12-17')).toBe(true);
+    expect(study.slice(0, 2).map((d) => d.date)).toEqual(['2026-11-16', '2026-11-17']);
+    expect(study[2].date).toBe(RESUME);
+    expect(study.slice(2).every((d) => d.date >= RESUME && d.date <= '2026-12-23')).toBe(true);
     const phase2 = PREP_PLAN.filter((d) => d.week === null && !d.rest);
     expect(phase2).toHaveLength(18);
-    expect(phase2[0].date).toBe('2026-12-18');
+    expect(phase2[0].date).toBe('2026-12-24');
+  });
+
+  it('keeps the missed days (Nov 18-22, 27) as rest days, so nothing is owed for them', () => {
+    expect(RESCHEDULED).toEqual(['2026-11-18', '2026-11-19', '2026-11-20', '2026-11-21', '2026-11-22', '2026-11-27']);
+    for (const d of RESCHEDULED) {
+      expect(day(d).rest).toBe(true);
+      expect(day(d).items).toEqual([]);
+    }
   });
 
   it('keeps the wedding break free', () => {
@@ -54,17 +64,44 @@ describe('plan calendar', () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it('schedules 48 core DSA problems and 12 extension slots, each problem once', () => {
+  it('schedules 48 core DSA problems, 12 extension slots and 7 weekend extras, each problem once', () => {
     const dsa = items.filter((i) => i.kind === 'dsa' && i.badge !== 'Revision');
     expect(dsa.filter((i) => i.badge?.startsWith('Core'))).toHaveLength(48);
     expect(dsa.filter((i) => i.badge === 'Extension / revision')).toHaveLength(12);
-    expect(new Set(dsa.map((i) => i.title)).size).toBe(60);
+    expect(dsa.filter((i) => i.badge?.startsWith('Weekend extra'))).toHaveLength(7);
+    expect(new Set(dsa.map((i) => i.title)).size).toBe(67);
   });
 
-  it('keeps Nov 16-20 as originally published', () => {
+  it('puts the weekend extras on Saturdays/Sundays of the study phase only, one per day, none before Nov 29', () => {
+    const extras = items.filter((i) => i.badge?.startsWith('Weekend extra'));
+    expect(extras.map((i) => i.title)).toEqual([
+      'Min Stack',
+      'Split Array Largest Sum',
+      'Binary Tree Zigzag Level Order Traversal',
+      'Bus Routes',
+      'K Closest Points to Origin',
+      'N-Queens',
+      'Single Number II',
+    ]);
+    for (const e of extras) {
+      const dow = new Date(`${e.date}T00:00:00Z`).getUTCDay();
+      expect([e.date, dow === 0 || dow === 6]).toEqual([e.date, true]);
+      expect(day(e.date).week).not.toBeNull();
+      expect(e.date >= '2026-11-29').toBe(true);
+    }
+    expect(new Set(extras.map((e) => e.date)).size).toBe(7);
+  });
+
+  it('keeps Nov 16-17 as originally published (their ids hold the stored checks)', () => {
     expect(day('2026-11-16').items.map((i) => i.id)).toEqual(['2026-11-16.dsa1', '2026-11-16.dsa2', '2026-11-16.lld']);
     expect(day('2026-11-16').items[0].title).toBe('Subarray Sum Equals K');
-    expect(day('2026-11-20').items.map((i) => i.title)).toEqual([
+    expect(day('2026-11-17').items.map((i) => i.id)).toEqual(['2026-11-17.dsa1', '2026-11-17.dsa2', '2026-11-17.lld']);
+  });
+
+  it('resumes on Nov 28 with what was due on Nov 18, in the same order', () => {
+    expect(day(RESUME).items.find((i) => i.kind === 'hld')?.title).toBe('HLD: Distributed Rate Limiter / API Gateway');
+    expect(day('2026-11-29').items.find((i) => i.kind === 'hld')?.badge).toMatch(/Day 2\/2/);
+    expect(day('2026-11-30').items.map((i) => i.title)).toEqual([
       '3Sum',
       'Trapping Rain Water',
       'Fundamentals: Java',
@@ -72,13 +109,24 @@ describe('plan calendar', () => {
     ]);
   });
 
+  it('covers the common topics: linked lists, BSTs, backtracking, tries + backtracking, strings', () => {
+    const titles = new Set(items.filter((i) => i.kind === 'dsa').map((i) => i.title));
+    for (const t of ['Reorder List', 'Validate Binary Search Tree', 'Kth Smallest Element in a BST', 'Permutations', 'Word Search II', 'Longest Palindromic Substring']) {
+      expect(titles.has(t)).toBe(true);
+    }
+    // Replaced duplicates must not creep back in.
+    expect(titles.has('Kth Element of Two Sorted Arrays')).toBe(false);
+    // Frequently asked ones that moved to weekend extras.
+    for (const t of ['Bus Routes', 'Min Stack', 'Split Array Largest Sum', 'N-Queens', 'Single Number II']) expect(titles.has(t)).toBe(true);
+  });
+
   it('gives six LLD and six HLD exercises two days each', () => {
     expect(items.filter(isMain('lld'))).toHaveLength(12);
     expect(items.filter(isMain('hld'))).toHaveLength(12);
-    expect(day('2026-11-21').items.find((i) => i.kind === 'lld')?.title).toBe('LLD: Thread-safe LRU Cache');
+    expect(day('2026-12-01').items.find((i) => i.kind === 'lld')?.title).toBe('LLD: Thread-safe LRU Cache');
   });
 
-  it('puts Day 2 of every LLD/HLD exercise the day after Day 1, so none straddles the wedding break', () => {
+  it('puts Day 2 of every LLD/HLD exercise the day after Day 1, so none straddles a rest block', () => {
     for (const kind of ['lld', 'hld']) {
       const mains = items.filter(isMain(kind));
       for (let i = 0; i < mains.length; i += 2) {
@@ -90,10 +138,10 @@ describe('plan calendar', () => {
     }
   });
 
-  it('puts all 12 mocks at the end, from Dec 18', () => {
+  it('puts all 12 mocks at the end, from Dec 24', () => {
     const mocks = items.filter((i) => i.kind === 'mock');
     expect(mocks).toHaveLength(12);
-    expect(mocks.every((m) => m.date >= '2026-12-18')).toBe(true);
+    expect(mocks.every((m) => m.date >= '2026-12-24')).toBe(true);
     expect(PREP_PLAN.filter((d) => d.week !== null).some((d) => d.items.some((i) => i.kind === 'mock'))).toBe(false);
   });
 
@@ -123,26 +171,27 @@ describe('plan content', () => {
     expect(items.filter((i) => /recruit|project|application|referral/i.test(`${i.title} ${i.detail ?? ''}`))).toEqual([]);
   });
 
-  it('keeps all behavioral work on or after Dec 22, with every story drafted before Dec 31', () => {
+  it('keeps all behavioral work on or after Dec 28, with every story drafted before Jan 4', () => {
     const behavioral = items.filter((i) => i.kind === 'behavioral' || /behavioral/i.test(i.title));
     expect(behavioral.length).toBeGreaterThan(0);
-    expect(behavioral.every((i) => i.date >= '2026-12-22')).toBe(true);
+    expect(behavioral.every((i) => i.date >= '2026-12-28')).toBe(true);
     const drafts = items.filter((i) => i.id.endsWith('.star')).sort((a, b) => (a.date < b.date ? -1 : 1));
-    expect(drafts.map((d) => d.date)).toEqual(['2026-12-22', '2026-12-23', '2026-12-26', '2026-12-28']);
+    expect(drafts.map((d) => d.date)).toEqual(['2026-12-28', '2026-12-29', '2027-01-01', '2027-01-03']);
     expect(drafts.flatMap((d) => d.steps)).toHaveLength(8);
-    expect(drafts[drafts.length - 1].date < '2026-12-31').toBe(true);
-    expect(items.find((i) => i.id === '2027-01-05.bmock')).toBeDefined();
+    expect(drafts[drafts.length - 1].date < '2027-01-04').toBe(true);
+    expect(items.find((i) => i.id === '2027-01-11.bmock')).toBeDefined();
   });
 
   it('gives every item a positive planned time', () => {
     expect(items.every((i) => Number.isInteger(i.minutes) && i.minutes > 0)).toBe(true);
   });
 
-  it('keeps every day realistic: 2-2.5 h of practice, 1.5-2.5 h on mock days and the last days', () => {
+  it('keeps every day realistic: 2-2.5 h of practice (up to 3 h with a weekend extra), 1.5-2.5 h on mock days and the last days', () => {
     for (const d of PREP_PLAN.filter((x) => !x.rest)) {
       const min = dayMinutes(d);
-      const lenient = d.items.some((i) => i.kind === 'mock') || d.date >= '2027-01-05';
-      expect([d.date, min >= (lenient ? 90 : 120) && min <= 150]).toEqual([d.date, true]);
+      const lenient = d.items.some((i) => i.kind === 'mock') || d.date >= '2027-01-11';
+      const max = d.items.some((i) => i.badge?.startsWith('Weekend extra')) ? 180 : 150;
+      expect([d.date, min >= (lenient ? 90 : 120) && min <= max]).toEqual([d.date, true]);
     }
   });
 
@@ -165,7 +214,7 @@ describe('plan content', () => {
   it('has Yellow/Red DSA revision in the mock phase', () => {
     const rev = items.filter((i) => i.id.endsWith('.rev'));
     expect(rev.length).toBeGreaterThan(0);
-    expect(rev.every((i) => i.date >= '2026-12-18')).toBe(true);
+    expect(rev.every((i) => i.date >= '2026-12-24')).toBe(true);
   });
 
   it('formats minutes', () => {
@@ -200,10 +249,10 @@ describe('item completion', () => {
 });
 
 describe('agendaFor / rollover', () => {
-  const today = '2026-11-18';
+  const today = '2026-11-30'; // two study days (Nov 28-29) behind it; Nov 27 is a rest day
 
   it('shows only own items when nothing is behind', () => {
-    const done = new Set([...allKeys(day('2026-11-16')), ...allKeys(day('2026-11-17'))]);
+    const done = new Set([...allKeys(day('2026-11-28')), ...allKeys(day('2026-11-29'))]);
     const a = agendaFor(today, today, done);
     expect(a.carried).toEqual([]);
     expect(a.own).toEqual(day(today).items);
@@ -213,16 +262,16 @@ describe('agendaFor / rollover', () => {
     const a = agendaFor(today, today, new Set());
     const froms = a.carried.map((c) => c.from);
     expect(froms).toEqual([...froms].sort());
-    expect(new Set(froms)).toEqual(new Set(['2026-11-16', '2026-11-17']));
-    expect(a.carried.length).toBe(day('2026-11-16').items.length + day('2026-11-17').items.length);
+    expect(new Set(froms)).toEqual(new Set(['2026-11-28', '2026-11-29']));
+    expect(a.carried.length).toBe(day('2026-11-28').items.length + day('2026-11-29').items.length);
   });
 
   it('drops carried items once they are checked, even partly-done ones stay until finished', () => {
-    const lld = day('2026-11-17').items.find((i) => i.kind === 'lld')!;
-    const partial = new Set([...allKeys(day('2026-11-16')), ...itemKeys(lld).slice(0, 2)]);
+    const hld = day('2026-11-29').items.find((i) => i.kind === 'hld')!;
+    const partial = new Set([...allKeys(day('2026-11-28')), ...itemKeys(hld).slice(0, 2)]);
     const a = agendaFor(today, today, partial);
-    expect(a.carried.map((c) => c.item.id)).toContain(lld.id);
-    const finished = new Set([...allKeys(day('2026-11-16')), ...allKeys(day('2026-11-17'))]);
+    expect(a.carried.map((c) => c.item.id)).toContain(hld.id);
+    const finished = new Set([...allKeys(day('2026-11-28')), ...allKeys(day('2026-11-29'))]);
     expect(agendaFor(today, today, finished).carried).toEqual([]);
   });
 
@@ -234,21 +283,22 @@ describe('agendaFor / rollover', () => {
   });
 
   it('never carries mocks', () => {
-    // Dec 19 (DSA mock) and Dec 18 are unfinished; looking from Dec 20.
-    const a = agendaFor('2026-12-20', '2026-12-20', new Set());
+    // Dec 25 (DSA mock) and Dec 24 are unfinished; looking from Dec 26.
+    const a = agendaFor('2026-12-26', '2026-12-26', new Set());
     expect(a.carried.some((c) => c.item.kind === 'mock')).toBe(false);
-    expect(a.carried.some((c) => c.from === '2026-12-18')).toBe(true);
+    expect(a.carried.some((c) => c.from === '2026-12-24')).toBe(true);
   });
 
-  it('never carries across the wedding break', () => {
-    const a = agendaFor('2026-11-27', '2026-11-27', new Set());
-    expect(a.carried).toEqual([]);
+  it('never carries across the wedding break or the rescheduled days', () => {
+    expect(agendaFor('2026-11-27', '2026-11-27', new Set()).carried).toEqual([]);
+    // Nov 16-17 are unfinished, but the restart on Nov 28 owes nothing for them.
+    expect(agendaFor(RESUME, RESUME, new Set()).carried).toEqual([]);
   });
 
   it('does not carry into rest days, past days or future days', () => {
     expect(agendaFor('2026-11-24', '2026-11-24', new Set()).carried).toEqual([]);
-    expect(agendaFor('2026-11-17', today, new Set()).carried).toEqual([]);
-    expect(agendaFor('2026-11-19', today, new Set()).carried).toEqual([]);
+    expect(agendaFor('2026-11-29', today, new Set()).carried).toEqual([]);
+    expect(agendaFor('2026-12-01', today, new Set()).carried).toEqual([]);
   });
 
   it('is empty outside the plan', () => {
@@ -300,20 +350,20 @@ describe('prepStreak', () => {
   });
 
   it('counts consecutive finished days; an unfinished today does not break it', () => {
-    expect(prepStreak('2026-11-18', done('2026-11-16', '2026-11-17'))).toBe(2);
-    expect(prepStreak('2026-11-18', done('2026-11-16', '2026-11-17', '2026-11-18'))).toBe(3);
+    expect(prepStreak('2026-11-30', done('2026-11-28', '2026-11-29'))).toBe(2);
+    expect(prepStreak('2026-11-30', done('2026-11-28', '2026-11-29', '2026-11-30'))).toBe(3);
   });
 
   it('breaks on a missed past day', () => {
-    expect(prepStreak('2026-11-19', done('2026-11-16', '2026-11-18'))).toBe(1);
+    expect(prepStreak('2026-12-01', done('2026-11-28', '2026-11-30'))).toBe(1);
   });
 
-  it('skips the wedding break instead of breaking on it', () => {
-    expect(prepStreak('2026-11-27', done('2026-11-21', '2026-11-22', '2026-11-20', '2026-11-19'))).toBe(4);
+  it('skips rest days (wedding break, rescheduled days) instead of breaking on them', () => {
+    expect(prepStreak('2026-11-28', done('2026-11-16', '2026-11-17'))).toBe(2);
   });
 
   it('keeps counting the last day after the plan ends', () => {
-    expect(prepStreak('2027-02-01', done('2027-01-04', '2027-01-05'))).toBe(2);
+    expect(prepStreak('2027-02-01', done('2027-01-10', '2027-01-11'))).toBe(2);
   });
 });
 
@@ -321,8 +371,9 @@ describe('studyDayPosition', () => {
   it('numbers study days and skips rest days', () => {
     const total = PREP_PLAN.filter((d) => !d.rest).length;
     expect(studyDayPosition('2026-11-16')).toEqual({ n: 1, total });
-    expect(studyDayPosition('2026-11-22')).toEqual({ n: 7, total });
-    expect(studyDayPosition('2026-11-27')).toEqual({ n: 8, total });
+    expect(studyDayPosition('2026-11-22')).toEqual({ n: 2, total });
+    expect(studyDayPosition('2026-11-27')).toEqual({ n: 2, total });
+    expect(studyDayPosition(RESUME)).toEqual({ n: 3, total });
     expect(studyDayPosition(PREP_END).n).toBe(total);
   });
 });
