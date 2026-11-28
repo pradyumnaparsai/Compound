@@ -7,6 +7,8 @@ export type MealSchedule = {
   savedMealId: string;
   time: string; // 'HH:mm', 24 h, device-local
   days: number[] | null;
+  /** Section the meal is logged to; null = derived from `time` (older schedules). */
+  slot: MealSlot | null;
   enabled: boolean;
   createdAt: string; // ISO timestamp; occurrences before this instant are never logged
   lastApplied: string | null; // date key of the last day it was auto-logged
@@ -92,25 +94,26 @@ export function dueSchedules(schedules: MealSchedule[], now: Date): MealSchedule
  */
 export function editSchedule(
   s: MealSchedule,
-  next: { time: string; days: number[] | null },
+  next: { time: string; days: number[] | null; slot?: MealSlot | null },
   nowIso: string,
 ): MealSchedule {
   const norm = (d: number[] | null) => (d && d.length > 0 && d.length < 7 ? [...d].sort((a, b) => a - b).join(',') : '');
+  // Changing only the section doesn't restart the schedule: it never moves when the meal is due.
   const changed = s.time !== next.time || norm(s.days) !== norm(next.days) || !s.enabled;
   return { ...s, ...next, enabled: true, createdAt: changed ? nowIso : s.createdAt };
 }
 
-/** Builds the diary entry for an auto-logged template, stamped at the scheduled time. */
+/** Builds the diary entry for an auto-logged template, stamped at the scheduled time and filed under the schedule's section. */
 export function mealFromTemplate(
   tpl: SavedMeal,
-  schedule: Pick<MealSchedule, 'time'>,
+  schedule: Pick<MealSchedule, 'time'> & { slot?: MealSlot | null },
   now: Date,
   id: string,
   assumption: string,
 ): Meal {
   const at = occurrenceAt(schedule.time, now);
   const t = totalsOf(tpl.ingredients);
-  const slot: MealSlot = slotForTime(at);
+  const slot: MealSlot = schedule.slot ?? slotForTime(at);
   return {
     id,
     date: toKey(at),

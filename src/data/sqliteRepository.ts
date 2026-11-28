@@ -379,6 +379,7 @@ type ScheduleRow = {
   enabled: number;
   created_at: string;
   last_applied: string | null;
+  slot: string | null;
 };
 
 const parseDays = (raw: string | null): number[] | null => {
@@ -401,6 +402,7 @@ export const sqliteMealScheduleRepo: MealScheduleRepository = {
         savedMealId: r.saved_meal_id,
         time: r.time,
         days: parseDays(r.days),
+        slot: isMealSlot(r.slot) ? r.slot : null,
         enabled: r.enabled === 1,
         createdAt: r.created_at,
         lastApplied: r.last_applied,
@@ -410,11 +412,12 @@ export const sqliteMealScheduleRepo: MealScheduleRepository = {
   async add(s) {
     const db = await getDb();
     await db.runAsync(
-      'INSERT INTO meal_schedules (id, saved_meal_id, time, days, enabled, created_at, last_applied) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      'INSERT INTO meal_schedules (id, saved_meal_id, time, days, slot, enabled, created_at, last_applied) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
       s.id,
       s.savedMealId,
       s.time,
       s.days ? JSON.stringify(s.days) : null,
+      s.slot,
       s.enabled ? 1 : 0,
       s.createdAt,
       s.lastApplied,
@@ -423,9 +426,10 @@ export const sqliteMealScheduleRepo: MealScheduleRepository = {
   async update(s) {
     const db = await getDb();
     await db.runAsync(
-      'UPDATE meal_schedules SET time = ?, days = ?, enabled = ?, created_at = ? WHERE id = ?',
+      'UPDATE meal_schedules SET time = ?, days = ?, slot = ?, enabled = ?, created_at = ? WHERE id = ?',
       s.time,
       s.days ? JSON.stringify(s.days) : null,
+      s.slot,
       s.enabled ? 1 : 0,
       s.createdAt,
       s.id,

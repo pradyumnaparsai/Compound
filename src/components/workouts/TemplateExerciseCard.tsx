@@ -7,9 +7,7 @@ import { ExerciseThumb } from '@/components/workouts/ExerciseThumb';
 import { NumField } from '@/components/workouts/NumField';
 import { formatNumber, kgToUnit, parseWeightInput, type WeightUnit } from '@/domain/units';
 import {
-  REST_PRESETS,
   SET_TYPE_HINTS,
-  formatDuration,
   setFields,
   setLabels,
   type ExerciseDef,
@@ -18,9 +16,6 @@ import {
 } from '@/domain/workout';
 import { useTemplateDraft } from '@/store/useTemplateDraft';
 import { radius, useTheme } from '@/theme';
-
-const restLabel = (s: number | null) => (!s ? 'Rest: off' : `Rest: ${formatDuration(s)}`);
-const nextRest = (s: number | null) => REST_PRESETS[(Math.max(0, REST_PRESETS.indexOf(s ?? 0)) + 1) % REST_PRESETS.length];
 
 type Props = {
   exercise: TemplateExercise;
@@ -32,7 +27,7 @@ type Props = {
   drag: DragProps;
 };
 
-/** One exercise of a template: header (drag handle + menu), rest timer, notes and a table of target sets. */
+/** One exercise of a template: header (drag handle + menu), notes and a table of target sets. */
 export const TemplateExerciseCard = memo(function TemplateExerciseCard({ exercise: e, def, badge, canLinkNext, unit, drag }: Props) {
   const t = useTheme();
   const d = useTemplateDraft.getState;
@@ -72,17 +67,6 @@ export const TemplateExerciseCard = memo(function TemplateExerciseCard({ exercis
         </Pressable>
       </Pressable>
 
-      <View style={styles.metaRow}>
-        <Pressable
-          onPress={() => d().patchExercise(e.id, { restSeconds: nextRest(e.restSeconds) })}
-          style={[styles.pill, { backgroundColor: t.accentSoft }]}
-          accessibilityLabel={`${restLabel(e.restSeconds)}. Tap to change.`}
-        >
-          <Ionicons name="timer-outline" size={14} color={t.accent} />
-          <Text style={{ color: t.accent, fontSize: 12, fontWeight: '700' }}>{restLabel(e.restSeconds)}</Text>
-        </Pressable>
-      </View>
-
       <View style={styles.notesRow}>
         <TextInput
           value={e.notes}
@@ -92,13 +76,6 @@ export const TemplateExerciseCard = memo(function TemplateExerciseCard({ exercis
           multiline
           style={[styles.notes, { backgroundColor: t.surfaceAlt, color: t.text }]}
         />
-        <Pressable
-          onPress={() => d().patchExercise(e.id, { notesPinned: !e.notesPinned })}
-          hitSlop={10}
-          accessibilityLabel={e.notesPinned ? 'Unpin notes' : 'Pin notes so they show every time'}
-        >
-          <Ionicons name={e.notesPinned ? 'pin' : 'pin-outline'} size={20} color={e.notesPinned ? t.accent : t.textDim} />
-        </Pressable>
       </View>
 
       <View style={styles.setRow}>
@@ -154,8 +131,6 @@ const styles = StyleSheet.create({
   card: { borderRadius: radius.lg, borderWidth: 1, padding: 12, marginBottom: 12, gap: 8 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   name: { fontSize: 17, fontWeight: '700' },
-  metaRow: { flexDirection: 'row' },
-  pill: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.pill },
   notesRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
   notes: { flex: 1, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 8, fontSize: 14, minHeight: 36 },
   setRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },

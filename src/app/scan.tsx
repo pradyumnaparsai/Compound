@@ -19,7 +19,7 @@ import { notifyError } from '@/components/notify';
 import { Screen } from '@/components/Screen';
 import { dateParam, dayTitle, todayKey } from '@/domain/date';
 import { friendlyError } from '@/domain/errors';
-import { foodTitle, scaleFood, type Food } from '@/domain/food';
+import { defaultPortion, foodTitle, portionLabel, scaleFood, type Food } from '@/domain/food';
 import { isMealSlot, slotForTime, slotLabel, totalsOf, type Meal } from '@/domain/meal';
 import { sqliteFoodCacheRepo } from '@/data/sqliteRepository';
 import { guessUnitGrams } from '@/domain/unitWeights';
@@ -38,6 +38,13 @@ const parse = (s: string) => {
 };
 
 type Mode = 'scan' | 'search';
+
+/** Search-hit subtitle: what the pack (or serving) gives, since that is what you actually eat. */
+function hitSummary(f: Food): string {
+  const p = defaultPortion(f);
+  const ing = scaleFood(f, p.grams);
+  return `${portionLabel(p)}: ${ing.calories} kcal · ${ing.protein_g} g P`;
+}
 
 const DEBOUNCE_MS = 400;
 const NO_MATCH = 'No matches with nutrition data. Try other words, or scan the barcode.';
@@ -80,9 +87,11 @@ export default function ScanScreen() {
   const [grams, setGrams] = useState('');
   const [units, setUnits] = useState('');
   const [unitW, setUnitW] = useState(''); // suggested grams per unit for plain whole foods when the product lists no pack/serving
+  const [showPer100, setShowPer100] = useState(false); // the per-100 g label values are secondary; open them when they still need filling in
 
   const select = (f: Food, cached = false, note: string | null = null) => {
     setFood(f);
+    setShowPer100(f.kcal100 === 0);
     setFromCache(cached);
     setName(foodTitle(f));
     setKcal(fmt(f.kcal100));
@@ -432,9 +441,7 @@ export default function ScanScreen() {
                       <Text style={{ color: t.text, fontSize: 15 }} numberOfLines={2}>
                         {foodTitle(f)}
                       </Text>
-                      <Text style={{ color: t.textDim, fontSize: 12 }}>
-                        per 100 g: {fmt(f.kcal100)} kcal · {fmt(f.protein100)} g P{f.packG ? ` · pack ${fmt(f.packG)} g` : ''}
-                      </Text>
+                      <Text style={{ color: t.textDim, fontSize: 12 }}>{hitSummary(f)}</Text>
                     </View>
                   </Pressable>
                 ))}
@@ -460,12 +467,21 @@ export default function ScanScreen() {
             {fromCache && <Text style={{ color: t.textDim, fontSize: 12, marginBottom: 8 }}>Using values you saved for this barcode.</Text>}
             <TextInput value={name} onChangeText={setName} placeholder="Food name" placeholderTextColor={t.textDim} style={input} />
 
-            <Text style={[styles.label, { color: t.textDim }]}>Label values per 100 g</Text>
-            <View style={[styles.row, styles.rowAfterLabel]}>
-              <Field t={t} label="kcal" value={kcal} onChange={setKcal} />
-              <Field t={t} label="Protein g" value={prot} onChange={setProt} />
-              <Field t={t} label="Carbs g" value={carb} onChange={setCarb} />
-              <Field t={t} label="Fat g" value={fat} onChange={setFat} />
+            {/* What you eat first: totals for the current amount (the whole pack by default). */}
+            <View style={[styles.summary, { backgroundColor: t.surfaceAlt }]}>
+              <Text style={{ color: t.text, fontSize: 24, fontWeight: '800' }}>
+                {tot ? `${tot.calories} kcal` : 'Enter valid numbers'}
+              </Text>
+              {tot && (
+                <Text style={{ color: t.textDim, fontSize: 13, marginTop: 2 }}>
+                  {tot.proteinG} g protein · {tot.carbsG} g carbs · {tot.fatG} g fat
+                </Text>
+              )}
+              {tot && (
+                <Text style={{ color: t.textDim, fontSize: 12, marginTop: 4 }}>
+                  for {fmt(g)} g{food.packG && g === food.packG ? ' (whole pack)' : food.servingG && g === food.servingG ? ' (1 serving)' : ''}
+                </Text>
+              )}
             </View>
 
             <Text style={[styles.label, { color: t.textDim }]}>How much did you eat? (g)</Text>
@@ -485,13 +501,18 @@ export default function ScanScreen() {
             </View>
             {!food.packG && <Text style={{ color: t.textDim, fontSize: 11, marginTop: 6 }}>Pack weight isn’t listed — read it off the pack and type it above.</Text>}
 
-            <Text style={{ color: t.text, fontSize: 18, fontWeight: '800', marginTop: 14 }}>
-              {tot ? `${tot.calories} kcal · ${tot.proteinG} g protein` : 'Enter valid numbers'}
-            </Text>
-            {tot && (
-              <Text style={{ color: t.textDim, fontSize: 12, marginTop: 2 }}>
-                Carbs {tot.carbsG} g · Fat {tot.fatG} g
-              </Text>
+            {/* Label values per 100 g: the source numbers, kept below the portion. */}
+            <Pressable onPress={() => setShowPer100((v) => !v)} style={styles.per100Toggle} accessibilityRole="button" accessibilityState={{ expanded: showPer100 }}>
+              <Text style={{ color: t.textDim, fontSize: 12, fontWeight: '700' }}>Label values per 100 g</Text>
+              <Ionicons name={showPer100 ? 'chevron-up' : 'chevron-down'} size={14} color={t.textDim} />
+            </Pressable>
+            {showPer100 && (
+              <View style={[styles.row, styles.rowAfterLabel]}>
+                <Field t={t} label="kcal" value={kcal} onChange={setKcal} />
+                <Field t={t} label="Protein g" value={prot} onChange={setProt} />
+                <Field t={t} label="Carbs g" value={carb} onChange={setCarb} />
+                <Field t={t} label="Fat g" value={fat} onChange={setFat} />
+              </View>
             )}
             {vals.kcal === 0 && Number.isFinite(vals.kcal) && (
               <Text style={{ color: t.danger, fontSize: 12, marginTop: 6 }}>Calories are 0 — fill in the label values first.</Text>
@@ -577,6 +598,8 @@ const styles = StyleSheet.create({
   card: { borderWidth: 1, borderRadius: radius.md, padding: 16, marginBottom: 14 },
   label: { fontSize: 12, fontWeight: '700', marginTop: 16, marginBottom: 8 },
   rowAfterLabel: { marginTop: 0 },
+  summary: { borderRadius: radius.md, padding: 14, marginTop: 14 },
+  per100Toggle: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 16, marginBottom: 8 },
   hit: { borderWidth: 1, borderRadius: radius.md, padding: 12, marginTop: 8 },
   chip: { borderRadius: radius.pill, paddingHorizontal: 12, paddingVertical: 7 },
 });

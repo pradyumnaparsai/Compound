@@ -7,7 +7,7 @@ import { notifyError } from '@/components/notify';
 import { Screen } from '@/components/Screen';
 import { dateParam, dayTitle, todayKey } from '@/domain/date';
 import { MEAL_SLOTS, mealFromSaved, slotForTime, slotLabel, totalsOf, type MealSlot } from '@/domain/meal';
-import { formatDays, formatTime } from '@/domain/mealSchedule';
+import { formatDays, formatTime, timeToDate } from '@/domain/mealSchedule';
 import { useMealStore } from '@/store/useMealStore';
 import { radius, useTheme } from '@/theme';
 import { newId } from '@/domain/id';
@@ -82,7 +82,7 @@ export default function SavedMealScreen() {
                 <View style={styles.schedRow}>
                   <Ionicons name="time-outline" size={14} color={t.accent} />
                   <Text style={{ color: t.accent, fontSize: 12, fontWeight: '600' }}>
-                    Auto-logs {formatDays(sched.days).toLowerCase()} at {formatTime(sched.time)}
+                    Auto-logs {formatDays(sched.days).toLowerCase()} at {formatTime(sched.time)} to {slotLabel(sched.slot ?? slotForTime(timeToDate(sched.time)))}
                   </Text>
                 </View>
               )}

@@ -11,8 +11,6 @@ import { RECORD_LABELS, type RecordKind } from '@/domain/records';
 import { lastPerformance, previousSet, workingWeightKg } from '@/domain/session';
 import { formatNumber, kgToUnit, parseWeightInput, type WeightUnit } from '@/domain/units';
 import {
-  REST_PRESETS,
-  formatDuration,
   setFields,
   setLabels,
   setWarning,
@@ -25,8 +23,6 @@ import { fillFromPrevious, formatSet, hasSetData } from '@/domain/workoutFormat'
 import { useWorkoutSession } from '@/store/useWorkoutSession';
 import { radius, useTheme } from '@/theme';
 
-const restLabel = (s: number | null) => (!s ? 'Rest: off' : `Rest: ${formatDuration(s)}`);
-const nextRest = (s: number | null) => REST_PRESETS[(Math.max(0, REST_PRESETS.indexOf(s ?? 0)) + 1) % REST_PRESETS.length];
 const session = () => useWorkoutSession.getState();
 
 /** `setId:kind,kind;setId:kind` ⇄ map. Passed as a string so memoised cards only re-render when their PRs change. */
@@ -77,7 +73,7 @@ export const WorkoutExerciseCard = memo(function WorkoutExerciseCard({
   const assisted = type === 'bodyweight_assisted_reps';
   const labels = setLabels(e.sets);
   const prev = useMemo(() => lastPerformance(history, e.exerciseId, templateId), [history, e.exerciseId, templateId]);
-  const prs = useMemo(() => decodePRs(prSig), [prSig]);
+  const prs = useMemo(() => decodePRs(prSig), [prSig]); // one entry at most: the first set that set a record
   const openInfo = () => def && router.push(`/exercise-info?id=${def.id}` as Href);
 
   const menu = () =>
@@ -142,28 +138,12 @@ export const WorkoutExerciseCard = memo(function WorkoutExerciseCard({
         <TextInput
           value={e.notes}
           onChangeText={(notes) => session().patchExercise(e.id, { notes })}
-          placeholder="Add notes here…"
+          placeholder="Notes for next time…"
           placeholderTextColor={t.textDim}
           multiline
           style={[styles.notes, { color: t.text }]}
         />
-        <Pressable
-          onPress={() => session().patchExercise(e.id, { notesPinned: !e.notesPinned })}
-          hitSlop={10}
-          accessibilityLabel={e.notesPinned ? 'Unpin notes' : 'Pin notes so they show every time'}
-        >
-          <Ionicons name={e.notesPinned ? 'pin' : 'pin-outline'} size={18} color={e.notesPinned ? t.accent : t.textDim} />
-        </Pressable>
       </View>
-
-      <Pressable
-        onPress={() => session().patchExercise(e.id, { restSeconds: nextRest(e.restSeconds) })}
-        style={styles.restRow}
-        accessibilityLabel={`${restLabel(e.restSeconds)}. Tap to change.`}
-      >
-        <Ionicons name="timer-outline" size={14} color={t.accent} />
-        <Text style={{ color: t.accent, fontSize: 13, fontWeight: '700' }}>{restLabel(e.restSeconds)}</Text>
-      </Pressable>
 
       <View style={styles.row}>
         <Text style={[styles.colHead, styles.setCol, { color: t.textDim }]}>SET</Text>
@@ -251,7 +231,6 @@ const styles = StyleSheet.create({
   name: { fontSize: 17, fontWeight: '700' },
   noteRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   notes: { flex: 1, fontSize: 14, paddingVertical: 4 },
-  restRow: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 2 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   setRow: { borderRadius: 12, paddingVertical: 4, paddingHorizontal: 2 },
   colHead: { fontSize: 10, fontWeight: '700', textAlign: 'center' },

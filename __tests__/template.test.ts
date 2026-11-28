@@ -1,4 +1,4 @@
-import { diffTemplate, duplicateTemplate, newTemplateExercise, reorderSubset, shouldOfferTemplateUpdate, templateFromWorkout } from '@/domain/template';
+import { applyNotesToTemplate, diffTemplate, duplicateTemplate, newTemplateExercise, reorderSubset, shouldOfferTemplateUpdate, templateFromWorkout } from '@/domain/template';
 import type { TemplateExercise, WorkoutTemplate } from '@/domain/workout';
 import { ex, set, workout } from '../testutils/workoutFixtures';
 
@@ -61,6 +61,11 @@ describe('diffTemplate', () => {
     expect(diffTemplate(tpl([tex('bench', [{ w: 80 }])]), workout('2026-01-01', [ex('bench', [set(85, 8)])])).minor).toBe(true);
   });
 
+  it('rest is no longer part of the comparison', () => {
+    const w = workout('2026-01-01', [ex('bench', [set(80, 8), set(80, 8)], { restSeconds: 30 }), ex('ohp', [set(40, 10)], { restSeconds: null })]);
+    expect(diffTemplate(template, w)).toMatchObject({ major: false, minor: false });
+  });
+
   it('adding or removing an exercise is major', () => {
     const added = diffTemplate(template, workout('2026-01-01', [ex('bench', [set(80, 8), set(80, 8)]), ex('ohp', [set(40, 10)]), ex('dips', [set(0, 10)])]));
     expect(added).toMatchObject({ major: true, addedExerciseIds: ['dips'] });
@@ -97,6 +102,34 @@ describe('templateFromWorkout', () => {
     expect(out.exercises[0].sets.map((s) => [s.weightKg, s.reps, s.repMin, s.repMax])).toEqual([[85, 8, 8, 12], [85, 7, 8, 12]]);
     expect(out.exercises[1].sets[0]).toMatchObject({ repMin: null, repMax: null });
     expect(out.exercises.map((e) => e.position)).toEqual([0, 1]);
+  });
+});
+
+describe('applyNotesToTemplate', () => {
+  const t = tpl([tex('bench', [{ w: 80, r: 8 }], { notes: 'old' }), tex('ohp', [{ w: 40, r: 10 }], { notes: 'keep me' })]);
+
+  it('writes a changed note back to the matching template exercise only', () => {
+    const w = workout('2026-01-01', [ex('bench', [set(80, 8)], { notes: 'felt heavy, drop to 77.5' }), ex('ohp', [set(40, 10)], { notes: 'keep me' })]);
+    const out = applyNotesToTemplate(t, w);
+    expect(out.exercises.map((e) => e.notes)).toEqual(['felt heavy, drop to 77.5', 'keep me']);
+    expect(out.exercises[1]).toBe(t.exercises[1]); // untouched exercises keep their identity
+    expect(t.exercises[0].notes).toBe('old'); // never mutates
+  });
+
+  it('a cleared note clears the template note', () => {
+    const w = workout('2026-01-01', [ex('bench', [set(80, 8)], { notes: '' }), ex('ohp', [set(40, 10)], { notes: 'keep me' })]);
+    expect(applyNotesToTemplate(t, w).exercises[0].notes).toBe('');
+  });
+
+  it('returns the same template when nothing changed, and ignores exercises that are not in it', () => {
+    const same = workout('2026-01-01', [ex('bench', [set(80, 8)], { notes: 'old' }), ex('ohp', [set(40, 10)], { notes: 'keep me' }), ex('dips', [set(0, 10)], { notes: 'new one' })]);
+    expect(applyNotesToTemplate(t, same)).toBe(t);
+  });
+
+  it('matches a repeated exercise occurrence by occurrence', () => {
+    const rep = tpl([tex('curl', [{ w: 10, r: 10 }], { notes: 'a' }), tex('curl', [{ w: 10, r: 10 }], { notes: 'b' })]);
+    const w = workout('2026-01-01', [ex('curl', [set(10, 10)], { notes: 'a' }), ex('curl', [set(10, 10)], { notes: 'b2' })]);
+    expect(applyNotesToTemplate(rep, w).exercises.map((e) => e.notes)).toEqual(['a', 'b2']);
   });
 });
 

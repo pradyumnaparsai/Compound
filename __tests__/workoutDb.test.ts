@@ -17,8 +17,8 @@ const tables = async (db: NodeDb) =>
 const WORKOUT_TABLES = ['exercises', 'workout_folders', 'workout_templates', 'template_exercises', 'template_sets', 'workouts', 'workout_exercises', 'workout_sets'];
 
 describe('migrations', () => {
-  it('keeps v10 as the workout migration, v11 as the index migration and v12 as the prep migration', () => {
-    expect(MIGRATIONS.length).toBe(12);
+  it('keeps v10 as the workout migration, v11 as the index migration and v12 as the prep migration, v13 as the schedule slot and v14 as the rest cleanup and v15 as the notes move', () => {
+    expect(MIGRATIONS.length).toBe(15);
     expect(MIGRATIONS[9]).toContain('CREATE TABLE workout_sets');
   });
 
@@ -32,20 +32,52 @@ describe('migrations', () => {
 
     await migrate(db as never);
 
-    expect(await version(db)).toBe(12);
+    expect(await version(db)).toBe(15);
     const t = await tables(db);
     for (const name of WORKOUT_TABLES) expect(t).toContain(name);
     expect(await db.getFirstAsync('SELECT kg FROM weights')).toEqual({ kg: 80.5 });
     expect(await db.getFirstAsync('SELECT title FROM routines')).toEqual({ title: 'Read' });
 
     await migrate(db as never); // idempotent
-    expect(await version(db)).toBe(12);
+    expect(await version(db)).toBe(15);
+  });
+
+  it('v14 clears stored rest times and v15 moves pinned session notes onto the template exercise', async () => {
+    const db = createNodeDb();
+    for (let v = 0; v < 13; v++) await db.execAsync(MIGRATIONS[v]);
+    await db.execAsync('PRAGMA user_version = 13');
+    const tex = (id: string, tpl: string, ex: string, notes: string) =>
+      db.runAsync("INSERT INTO template_exercises (id, template_id, exercise_id, position, rest_seconds, notes) VALUES (?, ?, ?, 0, 90, ?)", id, tpl, ex, notes);
+    await tex('te1', 'T1', 'bench', ''); // gets the pinned note
+    await tex('te2', 'T1', 'ohp', 'my own'); // keeps its own note
+    await tex('te3', 'T1', 'row', ''); // no pinned note anywhere: stays empty
+    const wk = (id: string, started: string) =>
+      db.runAsync("INSERT INTO workouts (id, title, template_id, started_at, ended_at, date) VALUES (?, 'w', 'T1', ?, ?, ?)", id, started, started, started.slice(0, 10));
+    await wk('w1', '2026-10-01T10:00:00.000Z');
+    await wk('w2', '2026-10-08T10:00:00.000Z');
+    const wex = (id: string, w: string, ex: string, notes: string, pinned: number) =>
+      db.runAsync("INSERT INTO workout_exercises (id, workout_id, exercise_id, position, rest_seconds, notes, notes_pinned) VALUES (?, ?, ?, 0, 60, ?, ?)", id, w, ex, notes, pinned);
+    await wex('x1', 'w1', 'bench', 'older pinned', 1);
+    await wex('x2', 'w2', 'bench', 'newest pinned', 1);
+    await wex('x3', 'w2', 'ohp', 'pinned but template has one', 1);
+    await wex('x4', 'w2', 'row', 'not pinned', 0);
+
+    await migrate(db as never);
+
+    const notes = await db.getAllAsync<{ id: string; notes: string; rest_seconds: number | null }>('SELECT id, notes, rest_seconds FROM template_exercises ORDER BY id');
+    expect(notes).toEqual([
+      { id: 'te1', notes: 'newest pinned', rest_seconds: null },
+      { id: 'te2', notes: 'my own', rest_seconds: null },
+      { id: 'te3', notes: '', rest_seconds: null },
+    ]);
+    const logged = await db.getAllAsync<{ rest_seconds: number | null }>('SELECT rest_seconds FROM workout_exercises');
+    expect(logged.every((r) => r.rest_seconds === null)).toBe(true);
   });
 
   it('creates everything from scratch', async () => {
     const db = createNodeDb();
     await migrate(db as never);
-    expect(await version(db)).toBe(12);
+    expect(await version(db)).toBe(15);
   });
 
   it('enforces one imported workout per (source, source_id) but allows many local ones', async () => {

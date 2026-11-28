@@ -6,14 +6,14 @@ import { notifyError } from '@/components/notify';
 import { ReorderableList } from '@/components/ReorderableList';
 import { Screen } from '@/components/Screen';
 import { ElapsedClock } from '@/components/workouts/ElapsedClock';
-import { RestTimerBar } from '@/components/workouts/RestTimerBar';
 import { WorkoutExerciseCard, encodePRs } from '@/components/workouts/WorkoutExerciseCard';
 import { exerciseMap } from '@/domain/exerciseCatalog';
-import { detectPRs } from '@/domain/records';
+import { firstPRBadge } from '@/domain/records';
 import { completedSets, incompleteSetCount } from '@/domain/session';
 import { formatVolume } from '@/domain/workoutFormat';
 import { formatDuration, supersetBadges, workoutDurationSeconds, workoutVolume, type Workout } from '@/domain/workout';
 import { weightOn } from '@/domain/weight';
+import { saveNotesToTemplate } from '@/services/templateNotes';
 import { onLiveWorkoutFinished } from '@/services/workoutHealth';
 import { useUnitStore } from '@/store/useUnitStore';
 import { useWeightStore } from '@/store/useWeightStore';
@@ -77,16 +77,15 @@ export default function WorkoutScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [histories, workout?.id, workout?.startedAt, exerciseKey]);
 
-  const prs = useMemo(() => {
-    if (!workout) return [];
-    const seen = new Set<string>();
-    const hist: Workout[] = [];
-    for (const list of Object.values(perExercise)) for (const h of list) {
-        if (seen.has(h.id)) continue;
-        seen.add(h.id);
-        hist.push(h);
-      }
-    return detectPRs(hist, workout, typeOf);
+  // One PR message per exercise, on the first set that set a record; later, better sets don't repeat it.
+  const prBadges = useMemo(() => {
+    const out: Record<string, string> = {};
+    if (!workout) return out;
+    for (const id of new Set(workout.exercises.map((e) => e.exerciseId))) {
+      const badge = firstPRBadge(perExercise[id] ?? [], workout, id, typeOf);
+      if (badge) out[id] = encodePRs(badge.kinds.map((kind) => ({ setId: badge.setId, kind })));
+    }
+    return out;
   }, [workout, perExercise, typeOf]);
 
   const badges = useMemo(() => supersetBadges(workout?.exercises ?? []), [workout?.exercises]);
@@ -108,7 +107,9 @@ export default function WorkoutScreen() {
   const finishNow = async (countFilled = false) => {
     setBusy(true);
     try {
+      const logged = live ? session().workout : null; // before finish() drops unticked exercises: their notes count too
       const saved = await session().finish({ countFilled });
+      if (logged) await saveNotesToTemplate(logged);
       if (live) await onLiveWorkoutFinished(saved);
       if (live) router.replace(`/workout-summary?id=${saved.id}` as Href);
       else router.back();
@@ -261,7 +262,6 @@ export default function WorkoutScreen() {
           empty={<Text style={{ color: t.textDim, marginBottom: 12 }}>No exercises yet. Add one to start logging.</Text>}
           renderItem={(e, drag) => {
             const i = workout.exercises.findIndex((x) => x.id === e.id);
-            const mine = prs.filter((p) => p.exerciseId === e.exerciseId);
             return (
               <WorkoutExerciseCard
                 exercise={e}
@@ -272,7 +272,7 @@ export default function WorkoutScreen() {
                 plates={plates}
                 history={perExercise[e.exerciseId] ?? []}
                 templateId={workout.templateId}
-                prSig={encodePRs(mine)}
+                prSig={prBadges[e.exerciseId] ?? ''}
                 live={live}
                 drag={drag}
                 onReplace={(exId) => router.push(`/exercises?pick=1&target=replace&exId=${exId}` as Href)}
@@ -280,12 +280,6 @@ export default function WorkoutScreen() {
             );
           }}
         />
-
-        {live && (
-          <View style={styles.rest} pointerEvents="box-none">
-            <RestTimerBar />
-          </View>
-        )}
       </KeyboardAvoidingView>
     </Screen>
   );
@@ -311,5 +305,4 @@ const styles = StyleSheet.create({
   notes: { borderWidth: 1, borderRadius: radius.md, paddingHorizontal: 12, paddingVertical: 8, fontSize: 14, minHeight: 40 },
   addEx: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: 14, borderRadius: radius.lg },
   dangerBtn: { alignItems: 'center', paddingVertical: 12 },
-  rest: { position: 'absolute', left: 0, right: 0, bottom: 8 },
 });

@@ -12,11 +12,13 @@ type Props = {
   onDelete: () => void;
   /** Shown for overdue tasks: pull it into today. */
   onMoveToToday?: () => void;
+  /** Push an open task to the next day (a day too full to finish it). */
+  onMoveToTomorrow?: () => void;
   /** e.g. "Nov 3" for overdue rows. */
   sub?: string;
 };
 
-export function TaskRow({ task, onToggle, onDelete, onMoveToToday, sub }: Props) {
+export function TaskRow({ task, onToggle, onDelete, onMoveToToday, onMoveToTomorrow, sub }: Props) {
   const t = useTheme();
   const checkRef = useRef<ComponentRef<typeof View>>(null);
   const done = !!task.completedAt;
@@ -57,6 +59,11 @@ export function TaskRow({ task, onToggle, onDelete, onMoveToToday, sub }: Props)
       {onMoveToToday && !done && (
         <Pressable onPress={onMoveToToday} hitSlop={10} accessibilityLabel="Move to today">
           <Ionicons name="arrow-redo-outline" size={20} color={t.accent} />
+        </Pressable>
+      )}
+      {onMoveToTomorrow && !done && (
+        <Pressable onPress={onMoveToTomorrow} hitSlop={10} accessibilityLabel="Move to tomorrow">
+          <Ionicons name="arrow-forward-circle-outline" size={22} color={t.accent} />
         </Pressable>
       )}
       <Pressable onPress={onDelete} hitSlop={10} accessibilityLabel="Delete task">

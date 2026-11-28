@@ -55,3 +55,19 @@ describe('task toggle persistence', () => {
     expect(byId.get(first.id)?.completedAt).toBeNull();
   });
 });
+
+describe('moving a task to tomorrow', () => {
+  it('persists the new day, keeps it open, and takes it off today', async () => {
+    const store = load();
+    await store.getState().add('write report', '2026-11-12');
+    const [task] = store.getState().tasks;
+
+    await store.getState().reschedule(task.id, '2026-11-13');
+    expect(store.getState().tasks[0]).toMatchObject({ id: task.id, date: '2026-11-13', completedAt: null });
+
+    // Survives a reload from SQLite.
+    await store.getState().load();
+    expect(store.getState().tasks).toHaveLength(1);
+    expect(store.getState().tasks[0]).toMatchObject({ date: '2026-11-13', completedAt: null });
+  });
+});

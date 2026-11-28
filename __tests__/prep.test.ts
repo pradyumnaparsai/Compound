@@ -9,7 +9,9 @@ import {
   itemDone,
   itemKeys,
   itemProgress,
+  parsePrepVisible,
   prepEnabled,
+  prepShown,
   prepStreak,
   studyDayPosition,
   toggleTarget,
@@ -342,5 +344,20 @@ describe('prepEnabled', () => {
   it('is off for anyone else', () => {
     expect(prepEnabled(named('Alex'))).toBe(false);
     expect(prepEnabled(named('Not Pradyumna'))).toBe(false);
+  });
+});
+
+describe('switch prep visibility toggle', () => {
+  it('is shown unless it was explicitly hidden', () => {
+    expect(parsePrepVisible(null)).toBe(true);
+    expect(parsePrepVisible(undefined)).toBe(true);
+    expect(parsePrepVisible('1')).toBe(true);
+    expect(parsePrepVisible('0')).toBe(false);
+  });
+
+  it('needs both the owner and the toggle on', () => {
+    expect(prepShown(true, true)).toBe(true);
+    expect(prepShown(true, false)).toBe(false);
+    expect(prepShown(false, true)).toBe(false);
   });
 });

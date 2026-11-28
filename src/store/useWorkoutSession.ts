@@ -5,7 +5,6 @@ import { UserError } from '@/domain/errors';
 import { newId } from '@/domain/id';
 import * as S from '@/domain/session';
 import type { Workout, WorkoutSet, WorkoutExercise, WorkoutTemplate } from '@/domain/workout';
-import { useRestTimer } from '@/store/useRestTimer';
 import { useWorkoutHistory } from '@/store/useWorkoutHistory';
 
 const repo: WorkoutRepository = sqliteWorkoutRepo;
@@ -42,9 +41,9 @@ type State = {
   reorderExercises: (ids: string[]) => void;
   linkNext: (exId: string) => void;
   unlink: (exId: string) => void;
-  patchExercise: (exId: string, patch: Partial<Pick<WorkoutExercise, 'notes' | 'notesPinned' | 'restSeconds'>>) => void;
+  patchExercise: (exId: string, patch: Partial<Pick<WorkoutExercise, 'notes'>>) => void;
   patchSet: (exId: string, setId: string, patch: SetPatch) => void;
-  /** Ticks/un-ticks a set; ticking starts the exercise's rest timer (live mode). Returns whether the set is now done. */
+  /** Ticks/un-ticks a set. Returns whether the set is now done. */
   toggleSet: (exId: string, setId: string) => boolean;
   addSet: (exId: string) => void;
   removeSet: (exId: string, setId: string) => void;
@@ -98,7 +97,6 @@ export const useWorkoutSession = create<State>((set, get) => {
   const clear = () => {
     if (timer) clearTimeout(timer);
     timer = null;
-    useRestTimer.getState().stop();
     set({ workout: null, mode: null, baseline: null, histories: {} });
   };
 
@@ -208,12 +206,7 @@ export const useWorkoutSession = create<State>((set, get) => {
       const before = get().workout?.exercises.find((e) => e.id === exId)?.sets.find((s) => s.id === setId);
       if (!before) return false;
       apply((w) => S.toggleSet(w, exId, setId, new Date()), true);
-      const nowDone = !before.isCompleted;
-      if (nowDone && get().mode === 'live') {
-        const rest = get().workout?.exercises.find((e) => e.id === exId)?.restSeconds ?? 0;
-        useRestTimer.getState().start(rest);
-      }
-      return nowDone;
+      return !before.isCompleted;
     },
     addSet: (exId) => apply((w) => S.addSet(w, exId, newId), true),
     removeSet: (exId, setId) => apply((w) => S.removeSet(w, exId, setId), true),

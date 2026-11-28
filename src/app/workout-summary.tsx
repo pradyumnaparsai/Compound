@@ -17,7 +17,7 @@ import { useUnitStore } from '@/store/useUnitStore';
 import { useWorkoutLibraryStore } from '@/store/useWorkoutLibraryStore';
 import { radius, useTheme } from '@/theme';
 
-/** Shown right after finishing: totals, PRs and, when the session differs from its template, "Update template?". */
+/** Shown right after finishing: "Update template?" first (when the session differs from its template), then totals, PRs and the exercises done. */
 export default function WorkoutSummaryScreen() {
   const t = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -77,18 +77,6 @@ export default function WorkoutSummaryScreen() {
           <Text style={{ color: t.textDim }}>This workout could not be found.</Text>
         ) : (
           <>
-            {congrats && (
-              <View
-                style={[styles.congrats, { backgroundColor: congrats.milestone ? t.accentSoft : t.surface, borderColor: congrats.milestone ? t.accent : t.border }]}
-                accessibilityRole="header"
-              >
-                <Ionicons name={congrats.milestone ? 'trophy' : 'ribbon'} size={22} color={congrats.milestone ? '#F5B800' : t.accent} />
-                <Text style={{ color: t.text, fontSize: 16, fontWeight: '800', flex: 1 }}>{congrats.text}</Text>
-              </View>
-            )}
-
-            <WorkoutOverview workout={workout} summary={summary} unit={unit} />
-
             {template && diff && answered === null && (shouldOfferTemplateUpdate(diff) || diff.minor) && (
               <View style={[styles.card, { backgroundColor: t.surface, borderColor: t.accent }]}>
                 <Text style={{ color: t.text, fontSize: 17, fontWeight: '700' }}>
@@ -115,6 +103,17 @@ export default function WorkoutSummaryScreen() {
               </View>
             )}
             {answered === 'updated' && <Text style={{ color: t.success, fontWeight: '700' }}>Template updated.</Text>}
+            {congrats && (
+              <View
+                style={[styles.congrats, { backgroundColor: congrats.milestone ? t.accentSoft : t.surface, borderColor: congrats.milestone ? t.accent : t.border }]}
+                accessibilityRole="header"
+              >
+                <Ionicons name={congrats.milestone ? 'trophy' : 'ribbon'} size={22} color={congrats.milestone ? '#F5B800' : t.accent} />
+                <Text style={{ color: t.text, fontSize: 16, fontWeight: '800', flex: 1 }}>{congrats.text}</Text>
+              </View>
+            )}
+
+            <WorkoutOverview workout={workout} summary={summary} unit={unit} />
           </>
         )}
       </ScrollView>

@@ -120,3 +120,12 @@ export const PREP_OWNER = 'pradyumna';
 export function prepEnabled(memory: Memory): boolean {
   return displayName(memory)?.toLowerCase() === PREP_OWNER;
 }
+
+/** Settings key for the Today-tab switch: stored as '0' (hidden) or '1' (shown). */
+export const PREP_VISIBLE_KEY = 'prep_visible';
+
+/** Whether the owner left switch prep visible; shown unless it was explicitly hidden. */
+export const parsePrepVisible = (raw: string | null | undefined): boolean => raw !== '0';
+
+/** Switch prep appears only for its owner, and only while the owner hasn't hidden it. */
+export const prepShown = (owner: boolean, visible: boolean): boolean => owner && visible;

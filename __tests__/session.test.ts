@@ -73,7 +73,7 @@ describe('lastPerformance', () => {
 });
 
 describe('startWorkout', () => {
-  const history = [workout('2026-10-01', [ex('bench', [set(80, 8), set(82.5, 6)], { notes: 'elbows in', notesPinned: true })], { templateId: 'T1' })];
+  const history = [workout('2026-10-01', [ex('bench', [set(80, 8), set(82.5, 6)], { notes: 'elbows in' })], { templateId: 'T1' })];
 
   it('builds an empty workout with a day-based title', () => {
     const w = startWorkout({ id: 'w1', now: NOW, template: null, history: [], makeId: mk });
@@ -90,25 +90,38 @@ describe('startWorkout', () => {
     const bench = w.exercises[0];
     expect(bench.sets.every((s) => !s.isCompleted)).toBe(true);
     expect(bench.sets.map((s) => [s.weightKg, s.reps])).toEqual([[60, 10], [82.5, 6], [82.5, 6]]); // target, last time 2nd set, last time's last set
-    expect(bench.restSeconds).toBe(120); // rest comes from the template only
     expect(w.exercises[1].sets[0]).toMatchObject({ weightKg: null, reps: 12 });
   });
 
-  it('has no rest timer unless the template opts in', () => {
-    const t = tpl('T1', [tex('bench', [{}], { restSeconds: null }), tex('row', [{}], { restSeconds: 60 })]);
+  it('never starts a rest timer, whatever the template or an old log still says', () => {
+    const t = tpl('T1', [tex('bench', [{}], { restSeconds: 120 }), tex('row', [{}], { restSeconds: 60 })]);
     const w = startWorkout({ id: 'w1', now: NOW, template: t, history, makeId: mk });
-    expect(w.exercises.map((e) => e.restSeconds)).toEqual([null, 60]);
-    // exercises added on the fly never get a timer either, even if they were logged with one before
-    const added = addExercises(w, ['bench'], history, mk);
+    expect(w.exercises.map((e) => e.restSeconds)).toEqual([null, null]);
+    // exercises added on the fly (even ones logged with a rest before) and replaced ones have none either
+    const old = [workout('2026-10-01', [ex('bench', [set(80, 8)], { restSeconds: 90 })])];
+    const added = addExercises(w, ['bench'], old, mk);
     expect(added.exercises[2].restSeconds).toBeNull();
+    const replaced = replaceExercise(w, w.exercises[0].id, 'bench', old, mk);
+    expect(replaced.exercises[0].restSeconds).toBeNull();
   });
 
-  it('carries pinned notes forward from last time', () => {
-    const t = tpl('T1', [tex('bench', [{}])]);
+  it('starts with the template exercise note, with no pinning needed', () => {
+    const t = tpl('T1', [tex('bench', [{}], { notes: 'add 2.5 kg next time' })]);
     const w = startWorkout({ id: 'w1', now: NOW, template: t, history, makeId: mk });
-    expect(w.exercises[0]).toMatchObject({ notes: 'elbows in', notesPinned: true });
-    const unpinned = [workout('2026-10-01', [ex('bench', [set(80, 8)], { notes: 'only once', notesPinned: false })])];
-    expect(startWorkout({ id: 'w2', now: NOW, template: t, history: unpinned, makeId: mk }).exercises[0].notes).toBe('');
+    expect(w.exercises[0].notes).toBe('add 2.5 kg next time');
+    expect(w.exercises[0].notesPinned).toBe(false);
+  });
+
+  it('the template note wins over history, and a cleared template note stays cleared', () => {
+    const cleared = tpl('T1', [tex('bench', [{}], { notes: '' })]);
+    expect(startWorkout({ id: 'w1', now: NOW, template: cleared, history, makeId: mk }).exercises[0].notes).toBe('');
+  });
+
+  it('an exercise outside the template starts with the note from its last session', () => {
+    const t = tpl('T1', [tex('row', [{}])]);
+    const w = startWorkout({ id: 'w1', now: NOW, template: t, history, makeId: mk });
+    expect(addExercises(w, ['bench'], history, mk).exercises[1].notes).toBe('elbows in');
+    expect(addExercises(w, ['squat'], history, mk).exercises[1].notes).toBe('');
   });
 
   it('keeps template supersets and warm-up set types', () => {

@@ -17,6 +17,7 @@ const sched = (over: Partial<MealSchedule> = {}): MealSchedule => ({
   savedMealId: 'm1',
   time: '08:00',
   days: null,
+  slot: null,
   enabled: true,
   createdAt: new Date(2026, 10, 1, 9, 0).toISOString(), // Sun 1 Nov, after 08:00
   lastApplied: null,
@@ -145,6 +146,12 @@ describe('mealFromTemplate', () => {
     expect(mealFromTemplate(tpl, { time: '19:00' }, at(2, 23), 'x', 'a').slot).toBe('dinner');
     expect(mealFromTemplate(tpl, { time: '12:30' }, at(2, 23), 'x', 'a').slot).toBe('lunch');
   });
+
+  it('files the meal under the chosen section instead of the one implied by the time', () => {
+    // A 4 PM protein shake would be "snacks" by time, but the user wants it under dinner.
+    expect(mealFromTemplate(tpl, { time: '16:00', slot: 'dinner' }, at(2, 17), 'x', 'a').slot).toBe('dinner');
+    expect(mealFromTemplate(tpl, { time: '16:00', slot: null }, at(2, 17), 'x', 'a').slot).toBe('snacks');
+  });
 });
 
 describe('templateFromItems', () => {
@@ -174,6 +181,12 @@ describe('editSchedule', () => {
     const s = sched({ days: null });
     expect(editSchedule(s, { time: '08:00', days: [] }, now).createdAt).toBe(s.createdAt);
     expect(editSchedule(s, { time: '08:00', days: [0, 1, 2, 3, 4, 5, 6] }, now).createdAt).toBe(s.createdAt);
+  });
+  it('changing only the section keeps createdAt and stores the new section', () => {
+    const s = sched({ slot: 'snacks' });
+    const e = editSchedule(s, { time: '08:00', days: null, slot: 'dinner' }, now);
+    expect(e.slot).toBe('dinner');
+    expect(e.createdAt).toBe(s.createdAt);
   });
   it('restarts when re-enabling a disabled schedule', () => {
     const e = editSchedule(sched({ enabled: false }), { time: '08:00', days: null }, now);

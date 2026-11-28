@@ -1,4 +1,4 @@
-import { foodTitle, scaleFood, type Food } from '@/domain/food';
+import { defaultPortion, foodTitle, portionLabel, scaleFood, type Food } from '@/domain/food';
 import { barcodeCandidates, toFood } from '@/services/openFoodFacts';
 
 const food: Food = {
@@ -58,5 +58,23 @@ describe('Open Food Facts mapping', () => {
     expect(barcodeCandidates('012345678905')).toEqual(['012345678905', '0012345678905']);
     expect(barcodeCandidates('0012345678905')).toEqual(['0012345678905', '012345678905']);
     expect(barcodeCandidates('4-006381-333931')).toEqual(['4006381333931']);
+  });
+});
+
+describe('defaultPortion / portionLabel', () => {
+  it('leads with the whole pack when its weight is known', () => {
+    const p = defaultPortion({ packG: 250, servingG: 30 });
+    expect(p).toEqual({ grams: 250, basis: 'pack' });
+    expect(portionLabel(p)).toBe('pack 250 g');
+  });
+  it('falls back to one serving, then to 100 g', () => {
+    expect(defaultPortion({ packG: null, servingG: 30 })).toEqual({ grams: 30, basis: 'serving' });
+    expect(portionLabel(defaultPortion({ packG: null, servingG: 30 }))).toBe('serving 30 g');
+    expect(defaultPortion({ packG: null, servingG: null })).toEqual({ grams: 100, basis: '100g' });
+    expect(portionLabel(defaultPortion({ packG: 0, servingG: null }))).toBe('per 100 g');
+  });
+  it('scales the pack to its real calories, not the per-100 g figure', () => {
+    const p = defaultPortion(food);
+    expect(scaleFood(food, p.grams).calories).toBe(Math.round(food.kcal100 * 5));
   });
 });

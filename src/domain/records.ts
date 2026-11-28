@@ -101,6 +101,31 @@ export function detectPRs(history: Workout[], current: Workout, typeOf: (exercis
   return out;
 }
 
+/**
+ * The one live PR message for an exercise: the first set (in order) that, counted together with the sets before it,
+ * beat the history. Anchoring on the prefix keeps the trophy on that set when later sets improve further, instead of
+ * moving to the new best set each time. `history` only needs the workouts that include the exercise. The message lists every
+ * record kind the exercise hit in this workout (not only those of the anchor set).
+ */
+export function firstPRBadge(
+  history: Workout[],
+  current: Workout,
+  exerciseId: string,
+  typeOf: (exerciseId: string) => ExerciseType | undefined,
+): { setId: string; kinds: RecordKind[] } | null {
+  const base = current.exercises.find((e) => e.exerciseId === exerciseId);
+  if (!base) return null;
+  const sets = current.exercises.filter((e) => e.exerciseId === exerciseId).flatMap((e) => e.sets.filter(counts));
+  for (let k = 0; k < sets.length; k++) {
+    const probe: Workout = { ...current, exercises: [{ ...base, sets: sets.slice(0, k + 1) }] };
+    const hit = detectPRs(history, probe, typeOf).filter((p) => p.setId === sets[k].id);
+    if (hit.length === 0) continue;
+    const all = detectPRs(history, current, typeOf).filter((p) => p.exerciseId === exerciseId);
+    return { setId: sets[k].id, kinds: [...new Set([...hit, ...all].map((p) => p.kind))] };
+  }
+  return null;
+}
+
 export const RECORD_LABELS: Record<RecordKind, string> = {
   weight: 'Heaviest weight',
   oneRM: 'Best 1RM',

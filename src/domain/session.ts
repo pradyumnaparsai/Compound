@@ -54,7 +54,11 @@ export function lastPerformance(history: Workout[], exerciseId: string, template
 /** The previous set shown next to set `index` (matched by position among the completed sets). */
 export const previousSet = (prev: WorkoutExercise | null | undefined, index: number): WorkoutSet | null => prev?.sets[index] ?? null;
 
-/** Exercise ready to log: sets prefilled from the template (or last time), notes carried over when pinned. */
+/**
+ * Exercise ready to log: sets prefilled from the template (or last time). The template's note comes along as is
+ * (it stays until you change it); an exercise outside the template starts with the note from its last session.
+ * There is no rest timer, so `restSeconds` is always null.
+ */
 function buildExercise(
   makeId: MakeId,
   exerciseId: string,
@@ -76,16 +80,14 @@ function buildExercise(
       distanceMeters: t?.distanceMeters ?? p?.distanceMeters ?? null,
     });
   }
-  const pinnedNotes = tpl?.notesPinned && tpl.notes ? tpl : prev?.notesPinned ? prev : null;
   return {
     id: makeId(),
     exerciseId,
     position,
     supersetId: tpl?.supersetId ?? null,
-    // Rest is opt-in: only a template that sets it starts a timer; ad-hoc exercises have none.
-    restSeconds: tpl?.restSeconds ?? null,
-    notes: pinnedNotes ? pinnedNotes.notes : tpl?.notes ?? '',
-    notesPinned: !!pinnedNotes,
+    restSeconds: null,
+    notes: tpl ? tpl.notes : (prev?.notes ?? ''),
+    notesPinned: false,
     sets,
   };
 }
@@ -129,7 +131,7 @@ export function removeExercise(w: Workout, exId: string): Workout {
   return { ...w, exercises: renumber(normalizeSupersets(w.exercises.filter((e) => e.id !== exId))) };
 }
 
-/** Swaps the exercise for another one, keeping its place, rest time and number of sets; values and ticks are cleared. */
+/** Swaps the exercise for another one, keeping its place and number of sets; values and ticks are cleared. */
 export function replaceExercise(w: Workout, exId: string, newExerciseId: string, history: Workout[], makeId: MakeId): Workout {
   return {
     ...w,
@@ -137,7 +139,7 @@ export function replaceExercise(w: Workout, exId: string, newExerciseId: string,
       if (e.id !== exId) return e;
       const fresh = buildExercise(makeId, newExerciseId, e.position, lastPerformance(history, newExerciseId, w.templateId), null);
       const sets = Array.from({ length: Math.max(1, e.sets.length) }, (_, i) => fresh.sets[i] ?? { ...blankSet(makeId(), i) });
-      return { ...fresh, id: e.id, supersetId: e.supersetId, restSeconds: e.restSeconds, sets: renumberSets(sets) };
+      return { ...fresh, id: e.id, supersetId: e.supersetId, sets: renumberSets(sets) };
     }),
   };
 }
@@ -159,7 +161,7 @@ export const unlink = (w: Workout, exId: string): Workout => ({
   exercises: renumber(unlinkExercise(w.exercises, w.exercises.findIndex((e) => e.id === exId))),
 });
 
-export const patchExercise = (w: Workout, exId: string, patch: Partial<Pick<WorkoutExercise, 'notes' | 'notesPinned' | 'restSeconds'>>): Workout =>
+export const patchExercise = (w: Workout, exId: string, patch: Partial<Pick<WorkoutExercise, 'notes'>>): Workout =>
   mapExercise(w, exId, (e) => ({ ...e, ...patch }));
 
 export const patchSet = (w: Workout, exId: string, setId: string, patch: Partial<Omit<WorkoutSet, 'id' | 'index'>>): Workout =>

@@ -72,9 +72,11 @@ export type WorkoutExercise = {
   position: number;
   /** Exercises sharing a non-null id form one superset (adjacent in `position` order). */
   supersetId: string | null;
+  /** Legacy: rest timers were removed, so this is always null. Kept because the column still exists. */
   restSeconds: number | null;
+  /** Lives on the template exercise and carries into every session until you change it. */
   notes: string;
-  /** Pinned notes are copied forward every time the exercise is logged. */
+  /** Legacy: notes are always kept now, so pinning is gone. Always false; kept because the column still exists. */
   notesPinned: boolean;
   sets: WorkoutSet[];
 };
@@ -115,10 +117,6 @@ export type WorkoutTemplate = {
 };
 
 export type WorkoutFolder = { id: string; title: string; position: number };
-
-export const DEFAULT_REST_SECONDS = 90;
-/** Rest durations the rest chip cycles through (0 = no timer). */
-export const REST_PRESETS = [0, 30, 45, 60, 90, 120, 180, 240, 300];
 
 /** Which inputs a set row shows for an exercise type. */
 export type SetFields = { weight: boolean; reps: boolean; duration: boolean; distance: boolean };

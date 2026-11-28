@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { useMemo } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import * as Haptics from 'expo-haptics';
+import { useMemo, useState } from 'react';
+import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import { onFail } from '@/components/notify';
 import { PrepCard } from '@/components/PrepCard';
 import { ProgressBar } from '@/components/ProgressBar';
@@ -12,12 +13,14 @@ import { TaskAdder } from '@/components/TaskAdder';
 import { TaskRow } from '@/components/TaskRow';
 import { ActiveWorkoutBanner } from '@/components/workouts/ActiveWorkoutBanner';
 import { useOneTimeHint } from '@/hooks/useOneTimeHint';
-import { MONTH_NAMES, fromKey } from '@/domain/date';
+import { usePrepOwner } from '@/hooks/usePrepEnabled';
+import { MONTH_NAMES, addDays, fromKey } from '@/domain/date';
 import { useToday } from '@/hooks/useToday';
 import { completionKey, currentStreak, scheduledOn } from '@/domain/recurrence';
 import { dayProgress, overdueTasks, tasksOn } from '@/domain/task';
 import { displayName } from '@/domain/memory';
 import { useMemoryStore } from '@/store/useMemoryStore';
+import { usePrepVisibility } from '@/store/usePrepVisibility';
 import { useRoutineStore } from '@/store/useRoutineStore';
 import { useTaskStore } from '@/store/useTaskStore';
 import { radius, useTheme } from '@/theme';
@@ -49,6 +52,12 @@ export default function TodayScreen() {
   const streak = useMemo(() => currentStreak(routines, done), [routines, done]);
   const d = fromKey(today);
   const showReorderHint = useOneTimeHint('reorder', scheduled.length > 1);
+  const tomorrow = addDays(today, 1);
+
+  // Long-press the "done today" card to reveal the switch-prep toggle (hidden otherwise; only for its owner).
+  const prepOwner = usePrepOwner();
+  const prepVisible = usePrepVisibility((s) => s.visible);
+  const [prepToggleOpen, setPrepToggleOpen] = useState(false);
 
   return (
     <Screen>
@@ -62,7 +71,16 @@ export default function TodayScreen() {
 
       <ActiveWorkoutBanner />
 
-      <View style={[styles.card, { backgroundColor: t.surface, borderColor: t.border }]}>
+      <Pressable
+        onLongPress={() => {
+          if (!prepOwner) return;
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+          setPrepToggleOpen((o) => !o);
+        }}
+        delayLongPress={400}
+        accessibilityHint={prepOwner ? 'Long-press to show or hide the switch prep option' : undefined}
+        style={[styles.card, { backgroundColor: t.surface, borderColor: t.border }]}
+      >
         <View style={styles.cardTop}>
           <View>
             <Text style={[styles.big, { color: t.text }]}>
@@ -77,7 +95,21 @@ export default function TodayScreen() {
           </View>
         </View>
         <ProgressBar value={progress.fraction} />
-      </View>
+        {prepOwner && prepToggleOpen && (
+          <View style={[styles.prepToggle, { borderColor: t.border }]}>
+            <View style={{ flex: 1 }}>
+              <Text style={{ color: t.text, fontSize: 15, fontWeight: '600' }}>Switch prep</Text>
+              <Text style={{ color: t.textDim, fontSize: 12 }}>{prepVisible ? 'Shown on Today' : 'Hidden'}</Text>
+            </View>
+            <Switch
+              value={prepVisible}
+              onValueChange={(v) => usePrepVisibility.getState().setVisible(v).catch(onFail())}
+              trackColor={{ true: t.accent }}
+              accessibilityLabel="Show switch prep"
+            />
+          </View>
+        )}
+      </Pressable>
 
       <ReorderableList
         data={scheduled}
@@ -95,6 +127,7 @@ export default function TodayScreen() {
                 onToggle={() => toggleTask(task.id).catch(onFail())}
                 onDelete={() => removeTask(task.id).catch(onFail())}
                 onMoveToToday={() => reschedule(task.id, today).catch(onFail())}
+                onMoveToTomorrow={() => reschedule(task.id, tomorrow).catch(onFail())}
               />
             ))}
             {todayTasks.map((task) => (
@@ -103,6 +136,7 @@ export default function TodayScreen() {
                 task={task}
                 onToggle={() => toggleTask(task.id).catch(onFail())}
                 onDelete={() => removeTask(task.id).catch(onFail())}
+                onMoveToTomorrow={() => reschedule(task.id, tomorrow).catch(onFail())}
               />
             ))}
             {scheduled.length > 0 && <Text style={[styles.section, { color: t.textDim, marginTop: 12 }]}>Routines</Text>}
@@ -153,6 +187,7 @@ const styles = StyleSheet.create({
   big: { fontSize: 36, fontWeight: '800' },
   small: { fontSize: 13 },
   streak: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingVertical: 8, borderRadius: radius.pill },
+  prepToggle: { flexDirection: 'row', alignItems: 'center', gap: 12, borderTopWidth: StyleSheet.hairlineWidth, paddingTop: 14 },
   streakText: { fontWeight: '700', fontSize: 13 },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, paddingBottom: 60 },
   emptyTitle: { fontSize: 18, fontWeight: '600' },

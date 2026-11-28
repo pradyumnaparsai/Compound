@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect, type Href } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { onFail } from '@/components/notify';
@@ -71,6 +71,12 @@ export function DiarySections({ meals, today, date }: { meals: Meal[]; today: st
       },
     ]);
 
+  /** Opens the meal builder pre-filled with what was logged, to save it as a reusable (optionally scheduled) meal. */
+  const createMeal = (m: Meal) => {
+    tap();
+    router.push(`/meal-builder?fromMeal=${m.id}` as Href);
+  };
+
   const addToToday = (m: Meal) => {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     add(copyMealToDate(m, today, new Date(), newId())).catch(onFail());
@@ -97,6 +103,7 @@ export function DiarySections({ meals, today, date }: { meals: Meal[]; today: st
             Alert.alert(m.title, undefined, [
               { text: 'Cancel', style: 'cancel' },
               { text: 'Edit', onPress: () => startEdit(m) },
+              { text: 'Create meal', onPress: () => createMeal(m) },
               { text: 'Move to…', onPress: () => setTimeout(() => moveTo(m), 300) }, // let the first alert dismiss
               { text: 'Delete', style: 'destructive', onPress: () => remove(m.id).catch(onFail()) },
             ]);
@@ -164,6 +171,9 @@ export function DiarySections({ meals, today, date }: { meals: Meal[]; today: st
                   <Text style={{ color: t.accent, fontSize: 13, fontWeight: '700' }}>Add to today</Text>
                 </Pressable>
               )}
+              <Pressable onPress={() => createMeal(m)} hitSlop={8} accessibilityLabel={`Create a meal from ${m.title}`}>
+                <Text style={{ color: t.accent, fontSize: 13, fontWeight: '600' }}>Create meal</Text>
+              </Pressable>
               <Pressable onPress={() => moveTo(m)} hitSlop={8}>
                 <Text style={{ color: t.accent, fontSize: 13, fontWeight: '600' }}>Move</Text>
               </Pressable>
@@ -230,5 +240,5 @@ const styles = StyleSheet.create({
   titleInput: { fontSize: 16, borderRadius: radius.sm, paddingHorizontal: 10, paddingVertical: 6, marginBottom: 4 },
   detail: { paddingBottom: 12 },
   ingRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 4 },
-  detailActions: { flexDirection: 'row', gap: 20, marginTop: 10 },
+  detailActions: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 20, rowGap: 8, marginTop: 10 },
 });

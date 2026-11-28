@@ -199,6 +199,26 @@ export const MIGRATIONS: string[] = [
      key TEXT PRIMARY KEY NOT NULL,
      done_at TEXT NOT NULL
    );`,
+  // v13: the section (breakfast/lunch/snacks/dinner) a scheduled meal is logged to; NULL = derived from the scheduled time
+  `ALTER TABLE meal_schedules ADD COLUMN slot TEXT;`,
+  // v14: rest timers were removed; clear any rest time stored on templates and logged workouts
+  `UPDATE template_exercises SET rest_seconds = NULL WHERE rest_seconds IS NOT NULL;
+   UPDATE workout_exercises SET rest_seconds = NULL WHERE rest_seconds IS NOT NULL;`,
+  // v15: notes now live on the template exercise. Notes that were only pinned in a logged session (and so carried forward
+  // from history) move onto the matching template exercise, unless it already has its own note.
+  `UPDATE template_exercises SET notes = (
+     SELECT we.notes FROM workout_exercises we
+     JOIN workouts w ON w.id = we.workout_id
+     WHERE w.template_id = template_exercises.template_id
+       AND we.exercise_id = template_exercises.exercise_id
+       AND w.ended_at IS NOT NULL AND we.notes_pinned = 1 AND we.notes <> ''
+     ORDER BY w.started_at DESC LIMIT 1)
+   WHERE notes = '' AND EXISTS (
+     SELECT 1 FROM workout_exercises we
+     JOIN workouts w ON w.id = we.workout_id
+     WHERE w.template_id = template_exercises.template_id
+       AND we.exercise_id = template_exercises.exercise_id
+       AND w.ended_at IS NOT NULL AND we.notes_pinned = 1 AND we.notes <> '');`,
 ];
 
 export async function migrate(db: SQLite.SQLiteDatabase) {

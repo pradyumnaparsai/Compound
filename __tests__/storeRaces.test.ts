@@ -15,7 +15,6 @@ jest.mock('@/data/sqliteWorkoutLogRepository', () => ({
     remove: jest.fn(),
   },
 }));
-jest.mock('@/store/useRestTimer', () => ({ useRestTimer: { getState: () => ({ start: jest.fn(), stop: jest.fn() }) } }));
 jest.mock('@/data/sqliteRepository', () => {
   const empty = { list: jest.fn(async () => []) };
   return {

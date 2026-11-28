@@ -18,7 +18,7 @@ export const newTemplateExercise = (id: string, setId: string, exerciseId: strin
   exerciseId,
   position,
   supersetId: null,
-  restSeconds: null, // rest between sets is opt-in
+  restSeconds: null, // rest timers were removed
   notes: '',
   notesPinned: false,
   sets: [emptyTemplateSet(setId, 0)],
@@ -47,7 +47,7 @@ export type TemplateDiff = {
   /** Exercises that were added to or dropped from the session. A major change. */
   addedExerciseIds: string[];
   removedExerciseIds: string[];
-  /** Same exercises, different set counts / weights / reps / order / supersets / rest. Minor changes. */
+  /** Same exercises, different set counts / weights / reps / order / supersets. Minor changes. */
   changedExerciseIds: string[];
   major: boolean;
   minor: boolean;
@@ -64,7 +64,7 @@ function performed(w: Pick<Workout, 'exercises'>) {
 
 /**
  * Compares what was actually done (completed sets only) with the template. Added/removed exercises are
- * "major"; set counts, weights, reps, order, supersets and rest are "minor". An exercise repeated within a
+ * "major"; set counts, weights, reps, order and supersets are "minor". An exercise repeated within a
  * session is matched occurrence by occurrence.
  */
 export function diffTemplate(template: Pick<WorkoutTemplate, 'exercises'>, workout: Pick<Workout, 'exercises'>): TemplateDiff {
@@ -100,9 +100,8 @@ export function diffTemplate(template: Pick<WorkoutTemplate, 'exercises'>, worko
         const sameReps = s.reps === null || s.reps === w.reps;
         return s.setType === w.setType && sameWeight && sameReps;
       });
-    const sameRest = (t.restSeconds ?? null) === (e.restSeconds ?? null);
     const sameLink = !!t.supersetId === !!e.supersetId;
-    if (!sameSets || !sameRest || !sameLink) changed.add(e.exerciseId);
+    if (!sameSets || !sameLink) changed.add(e.exerciseId);
   });
 
   const matched = new Set(matchedInWorkoutOrder);
@@ -138,9 +137,9 @@ export function templateFromWorkout(
       exerciseId: e.exerciseId,
       position: 0,
       supersetId: e.supersetId,
-      restSeconds: e.restSeconds,
+      restSeconds: null,
       notes: e.notes,
-      notesPinned: e.notesPinned,
+      notesPinned: false,
       sets: e.sets.map((s, idx) => ({
         id: prev?.sets[idx]?.id ?? makeId(),
         index: idx,
@@ -168,4 +167,20 @@ export function reorderSubset<T extends { id: string }>(all: T[], visibleIds: st
     if (idSet.has(r.id)) next[i] = byId.get(ids[k++])!;
   });
   return next;
+}
+
+/**
+ * Template with the exercise notes of `workout` written back: a note you typed (or cleared) during a session stays with
+ * the template exercise until you change it again. Exercises are matched occurrence by occurrence; exercises not in the
+ * template are ignored (adding those is "Update template"). Returns `template` itself when no note changed.
+ */
+export function applyNotesToTemplate(template: WorkoutTemplate, workout: Pick<Workout, 'exercises'>): WorkoutTemplate {
+  const seen = new Map<string, number>();
+  const exercises = template.exercises.map((te) => {
+    const n = seen.get(te.exerciseId) ?? 0;
+    seen.set(te.exerciseId, n + 1);
+    const logged = workout.exercises.filter((e) => e.exerciseId === te.exerciseId)[n];
+    return logged && logged.notes !== te.notes ? { ...te, notes: logged.notes } : te;
+  });
+  return exercises.some((e, i) => e !== template.exercises[i]) ? { ...template, exercises } : template;
 }

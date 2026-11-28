@@ -14,6 +14,7 @@ import { applyUpdateNow } from '@/services/otaUpdate';
 import { useMealStore } from '@/store/useMealStore';
 import { useRoutineStore } from '@/store/useRoutineStore';
 import { usePrepStore } from '@/store/usePrepStore';
+import { usePrepVisibility } from '@/store/usePrepVisibility';
 import { useTaskStore } from '@/store/useTaskStore';
 import { useMemoryStore } from '@/store/useMemoryStore';
 import { useUnitStore } from '@/store/useUnitStore';
@@ -39,6 +40,7 @@ export default function RootLayout() {
     useMealStore.getState().load().catch((e) => console.error('Failed to load meals', e));
     useTaskStore.getState().load().catch((e) => console.error('Failed to load tasks', e));
     usePrepStore.getState().load().catch((e) => console.error('Failed to load switch prep', e));
+    usePrepVisibility.getState().load().catch((e) => console.error('Failed to load switch prep visibility', e));
     useUnitStore.getState().load().catch((e) => console.error('Failed to load units', e));
     useMemoryStore.getState().load().catch((e) => console.error('Failed to load Atomic memory', e));
     useWorkoutLibraryStore.getState().load().catch((e) => console.error('Failed to load workouts', e));
