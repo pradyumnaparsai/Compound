@@ -32,7 +32,7 @@ export type PrepItem = {
 
 export type PrepDay = {
   date: string;
-  /** DSA week 1-6 during the study phase (Nov 16-17, then Nov 28 - Dec 23); null in the mock phase and on rest days. */
+  /** DSA week 1-6 during the study phase (Nov 16-17, then Nov 28 - Dec 24); null in the mock phase and on rest days. */
   week: number | null;
   focus: string;
   rest: boolean;
@@ -40,10 +40,22 @@ export type PrepDay = {
 };
 
 type Drill = { kind: 'lld' | 'hld'; name: string };
-type Role = 'lld1' | 'lld2' | 'hld1' | 'hld2' | 'extra';
+type Role =
+  | 'lld1'
+  | 'lld2'
+  | 'hld1'
+  | 'hld2'
+  | 'extra'
+  // Week 1 only: Nov 16-17 kept their DSA (checks) but the Rate Limiter LLD moved, so the bundle has 6 days.
+  | 'dsa1'
+  | 'dsa2'
+  | 'lldA' // DSA pair 3 + LLD day 1
+  | 'lldB' // DSA pair 4 + LLD day 2
+  | 'hldA' // extension DSA pair + HLD day 1
+  | 'hldB'; // HLD day 2 + fundamentals + design drill
 
 /**
- * Phase 1 (Nov 16-17, then Nov 28 - Dec 23): study only, no mocks. Each DSA week is a bundle of days; the role of a day decides
+ * Phase 1 (Nov 16-17, then Nov 28 - Dec 24): study only, no mocks. Each DSA week is a bundle of days; the role of a day decides
  * what it holds: LLD design/implementation, HLD stages 1-4/5-8, or the "extra" day (extension DSA pair,
  * fundamentals and a design drill). Two-day exercises always sit on consecutive days, so none straddles the
  * wedding break. The two 4-day bundles have no extra day (core DSA + design already fill them), so their
@@ -52,7 +64,7 @@ type Role = 'lld1' | 'lld2' | 'hld1' | 'hld2' | 'extra';
 type Bundle = { week: number; days: Role[]; extra?: { fund: number; drill: Drill } };
 
 const BUNDLES: Bundle[] = [
-  { week: 0, days: ['lld1', 'lld2', 'hld1', 'hld2', 'extra'], extra: { fund: 0, drill: { kind: 'lld', name: 'Parking Lot' } } },
+  { week: 0, days: ['dsa1', 'dsa2', 'lldA', 'lldB', 'hldA', 'hldB'], extra: { fund: 0, drill: { kind: 'lld', name: 'Parking Lot' } } },
   { week: 1, days: ['lld1', 'lld2', 'extra', 'hld1', 'hld2'], extra: { fund: 1, drill: { kind: 'hld', name: 'URL Shortener' } } },
   { week: 2, days: ['lld1', 'lld2', 'hld1', 'hld2'] },
   { week: 3, days: ['lld1', 'lld2', 'hld1', 'hld2', 'extra'], extra: { fund: 3, drill: { kind: 'lld', name: 'Splitwise' } } },
@@ -67,7 +79,7 @@ export const WEDDING_BREAK = ['2026-11-23', '2026-11-24', '2026-11-25', '2026-11
 
 /**
  * Days that were missed and pushed back: the plan restarts on `RESUME` with what was due on Nov 18. Nov 16-17
- * keep their original ids so their stored checks survive. These dates are rest days (no catch-up debt).
+ * keep their original DSA ids so their stored checks survive (their Rate Limiter LLD moved to Nov 28-29). These dates are rest days (no catch-up debt).
  */
 export const RESCHEDULED = ['2026-11-18', '2026-11-19', '2026-11-20', '2026-11-21', '2026-11-22', '2026-11-27'];
 
@@ -133,9 +145,9 @@ function hldItem(date: string, week: number, day: 1 | 2): PrepItem {
   });
 }
 
-function fundItem(date: string, index: number): PrepItem {
+function fundItem(date: string, index: number, minutes = 40): PrepItem {
   const f = FUNDAMENTALS[index];
-  return item(date, 'fund', 'fundamentals', `Fundamentals: ${f.subject}`, 40, { detail: f.areas, badge: '30–45 min' });
+  return item(date, 'fund', 'fundamentals', `Fundamentals: ${f.subject}`, minutes, { detail: f.areas, badge: '30–45 min' });
 }
 
 /** Extra design practice with its own checkboxes: LLD drill 45 min, HLD outline 35 min. */
@@ -158,10 +170,10 @@ const WEEKEND_EXTRAS: Record<string, { title: string; pattern: string; minutes: 
   '2026-11-29': { title: 'Min Stack', pattern: 'Stack Design · warm up with Valid Parentheses', minutes: 30 },
   '2026-12-05': { title: 'Split Array Largest Sum', pattern: 'Binary Search on Answer', minutes: 35 },
   '2026-12-06': { title: 'Binary Tree Zigzag Level Order Traversal', pattern: 'BFS', minutes: 30 },
-  '2026-12-12': { title: 'Bus Routes', pattern: 'BFS on routes', minutes: 35 },
-  '2026-12-13': { title: 'K Closest Points to Origin', pattern: 'Heap / Quickselect', minutes: 30 },
-  '2026-12-19': { title: 'N-Queens', pattern: 'Backtracking (hard)', minutes: 40 },
-  '2026-12-20': { title: 'Single Number II', pattern: 'Bit Manipulation', minutes: 30 },
+  '2026-12-12': { title: 'K Closest Points to Origin', pattern: 'Heap / Quickselect', minutes: 30 },
+  '2026-12-13': { title: 'Bus Routes', pattern: 'BFS on routes', minutes: 35 },
+  '2026-12-19': { title: 'Single Number II', pattern: 'Bit Manipulation', minutes: 30 },
+  '2026-12-20': { title: 'N-Queens', pattern: 'Backtracking (hard)', minutes: 40 },
 };
 
 function withWeekendExtra(day: PrepDay): PrepDay {
@@ -179,6 +191,24 @@ function studyDay(date: string, b: Bundle, role: Role): PrepDay {
       return { ...base, focus: 'DSA · LLD', items: [...coreItems(date, week, 0), lldItem(date, week, 1)] };
     case 'lld2':
       return { ...base, focus: 'DSA · LLD', items: [...coreItems(date, week, 1), lldItem(date, week, 2)] };
+    case 'dsa1':
+      return { ...base, focus: 'DSA', items: coreItems(date, week, 0) };
+    case 'dsa2':
+      return { ...base, focus: 'DSA', items: coreItems(date, week, 1) };
+    case 'lldA':
+      return { ...base, focus: 'DSA · LLD', items: [...coreItems(date, week, 2), lldItem(date, week, 1)] };
+    case 'lldB':
+      return { ...base, focus: 'DSA · LLD', items: [...coreItems(date, week, 3), lldItem(date, week, 2)] };
+    case 'hldA':
+      return { ...base, focus: 'DSA · HLD', items: [...extItems(date, week), hldItem(date, week, 1)] };
+    case 'hldB': {
+      const x = b.extra!;
+      return {
+        ...base,
+        focus: `HLD · Fundamentals · ${x.drill.kind.toUpperCase()} drill`,
+        items: [hldItem(date, week, 2), fundItem(date, x.fund, 30), drillItem(date, x.drill)],
+      };
+    }
     case 'hld1':
       return { ...base, focus: 'DSA · HLD', items: [...coreItems(date, week, 2), hldItem(date, week, 1)] };
     case 'hld2':
@@ -235,9 +265,9 @@ const retellItem = (date: string): PrepItem =>
 const phase2 = (date: string, focus: string, items: PrepItem[]): PrepDay => ({ date, week: null, focus, rest: false, items });
 
 /**
- * Phase 2 (Dec 24 - Jan 11): mocks alternate with lighter revision days. All 12 mocks live here, together with
+ * Phase 2 (Dec 25 - Jan 12): mocks alternate with lighter revision days. All 12 mocks live here, together with
  * the extension pairs and fundamentals that did not fit the two 4-day study bundles, the last design drills,
- * the STAR stories (from Dec 28) and Yellow/Red revision.
+ * the STAR stories (from Dec 29) and Yellow/Red revision.
  */
 function buildPhase2(firstDate: string): PrepDay[] {
   const entries: ((date: string) => PrepDay)[] = [

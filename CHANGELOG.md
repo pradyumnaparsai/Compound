@@ -3,6 +3,12 @@
 Each release lists only what changed since the previous release. `npm run release` publishes the matching
 `## v<version>` section as the GitHub release notes.
 
+## v1.33.4 — 2026-11-28
+### Changed
+- **Rate Limiter LLD moved from Nov 16–17 to Nov 28–29** (design, then implementation), so it still comes before the distributed rate limiter HLD, which now runs Nov 30 – Dec 1. Nov 16–17 keep only their DSA problems and their checks.
+- **Everything after Nov 30 shifts one day later.** Study now ends Dec 24, the 12 mocks fall between Dec 26 and Jan 12, and the rest day is Jan 9. STAR stories are drafted Dec 29, Dec 30, Jan 2 and Jan 4.
+- **Weekend extras re-timed** to stay after their prerequisites: K Closest Points (Dec 12), Bus Routes (Dec 13), Single Number II (Dec 19) and N-Queens (Dec 20). Min Stack, Split Array Largest Sum and Zigzag Level Order keep their weekend slots (Nov 29, Dec 5, Dec 6). Every day stays under 3 h.
+
 ## v1.33.3 — 2026-11-28
 ### Changed
 - **Switch prep rescheduled.** Nov 16–17 stay as they were (checks kept). Nov 18–22 and Nov 27 are now rest days with no catch-up, and the plan restarts on Nov 28 with what was due on Nov 18. Study now runs to Dec 23, the 12 mocks fall between Dec 25 and Jan 11, and the rest day is Jan 8.
