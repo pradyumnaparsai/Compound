@@ -3,7 +3,7 @@
     "name": "Compound",
     "slug": "compound",
     "scheme": "compound",
-    "version": "1.33.3",
+    "version": "1.33.4",
     "runtimeVersion": "7",
     "updates": {
       "requestHeaders": {
