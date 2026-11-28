@@ -3,6 +3,21 @@
 Each release lists only what changed since the previous release. `npm run release` publishes the matching
 `## v<version>` section as the GitHub release notes.
 
+## v1.33.0 — 2026-11-28
+### Added
+- **Create meal from logged food.** Expand an entry in the Meals diary and tap **Create meal** (or long-press → Create meal) to open the meal builder pre-filled with its items.
+- **AI in the meal builder.** Describe or speak a meal and the items are added to the list.
+- **Choose the section of an auto-logged meal.** Schedules now have an "Add to" Breakfast/Lunch/Snacks/Dinner pick, so a 4 PM shake can be logged to Dinner instead of Snacks.
+- **Hide Switch prep.** Long-press the "x / y done today" card to show a Switch prep toggle; when off, Switch prep is hidden everywhere.
+- **Move a task to tomorrow** (arrow button on open tasks, including overdue ones).
+### Changed
+- **Food nutrition leads with the pack.** Calories and macros for the pack/serving size come first; per-100 g label values moved to a collapsible section below. Search results show pack figures too.
+- **Update template is at the top of the workout summary,** followed by the exercises you did.
+- **The PR trophy shows once per exercise,** on the first record set, instead of on every improving set.
+- **Exercise notes stay with the template** until you change them; the pin is gone. Edited notes are saved back to the template when you finish.
+### Removed
+- **Rest timers.** The rest chip, timer bar and stored rest times are gone from templates and workouts.
+
 ## v1.32.2 — 2026-11-28
 ### Changed
 - **Removed the routine widget and workout Live Activity** so iOS builds can be signed with a free Personal Team without the required App Group entitlement.
