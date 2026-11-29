@@ -3,6 +3,13 @@
 Each release lists only what changed since the previous release. `npm run release` publishes the matching
 `## v<version>` section as the GitHub release notes.
 
+## v1.34.0 — 2026-11-29
+### Added
+- **Revision stars for Switch prep.** Star DSA questions from the checklist and open the persistent Revision list from the top-right corner.
+- **Leg Adduction and Leg Abduction** with animated machine-exercise poses.
+### Changed
+- **Rate Limiter LLD moved to Dec 5–6** (design, then implementation), the next weekend. The remaining study plan shifts with it: study ends Dec 31 and mocks run Jan 1–19.
+
 ## v1.33.4 — 2026-11-28
 ### Changed
 - **Rate Limiter LLD moved from Nov 16–17 to Nov 28–29** (design, then implementation), so it still comes before the distributed rate limiter HLD, which now runs Nov 30 – Dec 1. Nov 16–17 keep only their DSA problems and their checks.
