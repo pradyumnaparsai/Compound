@@ -52,5 +52,7 @@ describe('exercise animations', () => {
   it('finds the requested exercises', () => {
     expect(findByTitle(SEED_EXERCISES, 'Preacher Curl')).toBeDefined();
     expect(findByTitle(SEED_EXERCISES, 'Seated Palms-Up Wrist Curl')).toBeDefined();
+    expect(findByTitle(SEED_EXERCISES, 'Leg Adduction')).toMatchObject({ id: 'seed:leg-adduction', equipment: 'machine' });
+    expect(findByTitle(SEED_EXERCISES, 'Leg Abduction')).toMatchObject({ id: 'seed:leg-abduction', equipment: 'machine' });
   });
 });

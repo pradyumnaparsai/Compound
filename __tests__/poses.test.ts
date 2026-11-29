@@ -24,6 +24,17 @@ describe('pose animations', () => {
     expect(patternFor('hevy:unknown-thing', 'biceps')).toBe('curl'); // unknown imports still fall back to the muscle
   });
 
+  it('animates the seated leg adduction and abduction movements with both legs', () => {
+    expect(patternFor('seed:leg-adduction', 'other')).toBe('legAdduction');
+    expect(patternFor('seed:leg-abduction', 'other')).toBe('legAbduction');
+    for (const name of ['legAdduction', 'legAbduction'] as PatternName[]) {
+      const lay = layoutPattern(name, 100);
+      const farLeg = lay.parts.find((p) => p.key === 'thigh2');
+      expect(farLeg).toBeDefined();
+      expect(new Set(farLeg!.rot).size).toBeGreaterThan(1);
+    }
+  });
+
   it('a face-down pad sits under the chest, not above it', () => {
     const lay = layoutPattern('lyingLegCurl', 100);
     const torso = lay.parts.find((p) => p.key === 'torso')!;

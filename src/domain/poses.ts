@@ -106,6 +106,10 @@ export const PATTERNS = {
   lunge: { root: 'foot', load: 'hand', floor: true, a: P({ thigh2: 0, shin2: 0 }), b: P({ thigh: 80, shin: -15, thigh2: -35, shin2: -100 }) },
   // Reclined on the sled seat: legs extended along the 45° platform, then knees brought to about 90° at the bottom.
   legPress: { root: 'hip', scenery: 'seat', a: P({ torso: 235, thigh: 138, shin: 128, uarm: 30, farm: 80 }), b: P({ torso: 235, thigh: 162, shin: 82, uarm: 30, farm: 80 }) },
+  // Seated hip adduction: legs start apart and close against the machine pads.
+  legAdduction: { root: 'hip', scenery: 'seat', load: 'none', a: P({ ...SEATED, thigh: 68, thigh2: 108 }), b: P({ ...SEATED, thigh: 88, thigh2: 88 }) },
+  // Seated hip abduction: legs start together and open against the machine pads.
+  legAbduction: { root: 'hip', scenery: 'seat', load: 'none', a: P({ ...SEATED, thigh: 88, thigh2: 88 }), b: P({ ...SEATED, thigh: 68, thigh2: 108 }) },
   legExt: { root: 'hip', scenery: 'seat', a: P({ ...SEATED, uarm: 10, farm: 70 }), b: P({ ...SEATED, shin: 90, uarm: 10, farm: 70 }) },
   // Face down on the pad (head to the right), heels curl toward the glutes.
   lyingLegCurl: { root: 'hip', scenery: 'bench', a: P({ torso: 90, thigh: 270, shin: 268, uarm: 88, farm: 92 }), b: P({ torso: 90, thigh: 270, shin: 140, uarm: 88, farm: 92 }) },
@@ -152,7 +156,7 @@ const SLUG_PATTERN: Record<string, PatternName> = {
   'overhead-triceps-extension': 'overheadExt', 'cable-overhead-triceps-extension': 'cableOverheadExt',
   'back-squat': 'squat', 'front-squat': 'frontSquat', 'goblet-squat': 'goblet', 'hack-squat': 'hackSquat', 'wall-sit': 'wallSit',
   'leg-press': 'legPress', 'walking-lunge': 'lunge', 'bulgarian-split-squat': 'lunge', 'step-up': 'stepUp',
-  'leg-extension': 'legExt', 'leg-curl': 'legCurl', 'hip-thrust': 'glute', 'glute-bridge': 'glute',
+  'leg-extension': 'legExt', 'leg-curl': 'legCurl', 'leg-adduction': 'legAdduction', 'leg-abduction': 'legAbduction', 'hip-thrust': 'glute', 'glute-bridge': 'glute',
   'standing-calf-raise': 'calf', 'seated-calf-raise': 'seatedCalf',
   plank: 'plank', 'hanging-leg-raise': 'hangingLegRaise', crunch: 'crunch', 'cable-crunch': 'cableCrunch', 'ab-wheel-rollout': 'abWheel',
   'lying-leg-raise': 'lyingLegRaise', 'russian-twist': 'russianTwist',

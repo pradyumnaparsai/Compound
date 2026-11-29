@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Redirect, router, useLocalSearchParams } from 'expo-router';
+import { Redirect, router, useLocalSearchParams, type Href } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { onFail } from '@/components/notify';
@@ -21,7 +21,7 @@ export default function PrepScreen() {
   const t = useTheme();
   const enabled = usePrepEnabled();
   const today = useToday();
-  const { checked, toggleItem, toggleStep } = usePrepStore();
+  const { checked, starred, toggleItem, toggleStep, toggleStar } = usePrepStore();
   // Opened from the calendar with ?date=YYYY-MM-DD; otherwise it starts on today.
   const { date: dateParam } = useLocalSearchParams<{ date?: string }>();
   const [picked, setPicked] = useState<string | null>(() => (isDateKey(dateParam) ? clampToPlan(dateParam) : null));
@@ -55,13 +55,23 @@ export default function PrepScreen() {
           <Ionicons name="chevron-back" size={26} color={t.text} />
         </Pressable>
         <Text style={[styles.title, { color: t.text }]}>Switch prep</Text>
-        {date !== clampToPlan(today) ? (
-          <Pressable onPress={() => setPicked(null)} hitSlop={12}>
-            <Text style={{ color: t.accent, fontWeight: '700' }}>Today</Text>
+        <View style={styles.headRight}>
+          <Pressable
+            onPress={() => router.push('/prep-revision' as Href)}
+            hitSlop={10}
+            accessibilityRole="button"
+            accessibilityLabel={`Revision list, ${starred.size} starred question${starred.size === 1 ? '' : 's'}`}
+            style={styles.revisionLink}
+          >
+            <Ionicons name="star" size={16} color={t.accent} />
+            <Text style={{ color: t.accent, fontWeight: '700' }}>Revision{starred.size ? ` · ${starred.size}` : ''}</Text>
           </Pressable>
-        ) : (
-          <View style={{ width: 40 }} />
-        )}
+          {date !== clampToPlan(today) && (
+            <Pressable onPress={() => setPicked(null)} hitSlop={10}>
+              <Text style={{ color: t.accent, fontWeight: '700' }}>Today</Text>
+            </Pressable>
+          )}
+        </View>
       </View>
 
       <View style={styles.nav}>
@@ -134,6 +144,8 @@ export default function PrepScreen() {
                 sub={`From ${dayTitle(from, today)} · ${short(from)}`}
                 onToggleItem={() => toggleItem(item).catch(onFail())}
                 onToggleStep={(id) => toggleStep(id).catch(onFail())}
+                starred={starred.has(item.id)}
+                onToggleStar={() => toggleStar(item).catch(onFail())}
               />
             ))}
           </>
@@ -151,6 +163,8 @@ export default function PrepScreen() {
                 checked={checked}
                 onToggleItem={() => toggleItem(item).catch(onFail())}
                 onToggleStep={(id) => toggleStep(id).catch(onFail())}
+                starred={starred.has(item.id)}
+                onToggleStar={() => toggleStar(item).catch(onFail())}
               />
             ))}
           </>
@@ -162,6 +176,8 @@ export default function PrepScreen() {
 
 const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 },
+  headRight: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  revisionLink: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   title: { fontSize: 20, fontWeight: '800' },
   nav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 },
   dayTitle: { fontSize: 24, fontWeight: '800' },

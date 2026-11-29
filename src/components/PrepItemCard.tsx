@@ -24,6 +24,8 @@ type Props = {
   checked: ReadonlySet<string>;
   onToggleItem: () => void;
   onToggleStep: (stepId: string) => void;
+  starred?: boolean;
+  onToggleStar?: () => void;
   /** e.g. "Carried over from Nov 16". */
   sub?: string;
 };
@@ -43,7 +45,7 @@ function Box({ done, size = 24, boxRef }: { done: boolean; size?: number; boxRef
   );
 }
 
-export function PrepItemCard({ item, checked, onToggleItem, onToggleStep, sub }: Props) {
+export function PrepItemCard({ item, checked, onToggleItem, onToggleStep, starred, onToggleStar, sub }: Props) {
   const t = useTheme();
   const boxRef = useRef<ComponentRef<typeof View>>(null);
   const { done: n, total } = itemProgress(item, checked);
@@ -63,33 +65,50 @@ export function PrepItemCard({ item, checked, onToggleItem, onToggleStep, sub }:
         { backgroundColor: done ? t.successSoft : t.surface, borderColor: done ? t.success : t.border },
       ]}
     >
-      <Pressable
-        onPress={() => {
-          tick(done, boxRef.current);
-          onToggleItem();
-        }}
-        accessibilityRole="checkbox"
-        accessibilityState={{ checked: done }}
-        accessibilityLabel={item.title}
-        style={({ pressed }) => [styles.head, { opacity: pressed ? 0.85 : 1 }]}
-      >
-        <Box done={done} boxRef={boxRef} />
-        <View style={{ flex: 1 }}>
-          <View style={styles.meta}>
-            <Ionicons name={kind.icon} size={13} color={t.accent} />
-            <Text style={[styles.kind, { color: t.accent }]}>{kind.label}</Text>
-            {item.badge ? <Text style={[styles.badge, { color: t.textDim }]}>· {item.badge}</Text> : null}
-            {hasSteps ? <Text style={[styles.badge, { color: t.textDim }]}>· {n}/{total}</Text> : null}
+      <View style={styles.head}>
+        <Pressable
+          onPress={() => {
+            tick(done, boxRef.current);
+            onToggleItem();
+          }}
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: done }}
+          accessibilityLabel={item.title}
+          style={({ pressed }) => [styles.headPressable, { opacity: pressed ? 0.85 : 1 }]}
+        >
+          <Box done={done} boxRef={boxRef} />
+          <View style={{ flex: 1 }}>
+            <View style={styles.meta}>
+              <Ionicons name={kind.icon} size={13} color={t.accent} />
+              <Text style={[styles.kind, { color: t.accent }]}>{kind.label}</Text>
+              {item.badge ? <Text style={[styles.badge, { color: t.textDim }]}>· {item.badge}</Text> : null}
+              {hasSteps ? <Text style={[styles.badge, { color: t.textDim }]}>· {n}/{total}</Text> : null}
+            </View>
+            <Text
+              style={[styles.title, { color: t.text, textDecorationLine: done ? 'line-through' : 'none', opacity: done ? 0.7 : 1 }]}
+            >
+              {item.title}
+            </Text>
+            {item.detail ? <Text style={[styles.detail, { color: t.textDim }]}>{item.detail}</Text> : null}
+            {sub ? <Text style={[styles.detail, { color: t.accent }]}>{sub}</Text> : null}
           </View>
-          <Text
-            style={[styles.title, { color: t.text, textDecorationLine: done ? 'line-through' : 'none', opacity: done ? 0.7 : 1 }]}
+        </Pressable>
+        {item.kind === 'dsa' && onToggleStar && (
+          <Pressable
+            onPress={() => {
+              Haptics.selectionAsync().catch(() => {});
+              onToggleStar();
+            }}
+            accessibilityRole="button"
+            accessibilityState={{ selected: !!starred }}
+            accessibilityLabel={starred ? `Remove ${item.title} from revision list` : `Add ${item.title} to revision list`}
+            hitSlop={10}
+            style={({ pressed }) => [styles.star, { opacity: pressed ? 0.65 : 1 }]}
           >
-            {item.title}
-          </Text>
-          {item.detail ? <Text style={[styles.detail, { color: t.textDim }]}>{item.detail}</Text> : null}
-          {sub ? <Text style={[styles.detail, { color: t.accent }]}>{sub}</Text> : null}
-        </View>
-      </Pressable>
+            <Ionicons name={starred ? 'star' : 'star-outline'} size={22} color={starred ? t.accent : t.textDim} />
+          </Pressable>
+        )}
+      </View>
 
       {hasSteps && (
         <View style={[styles.steps, { borderTopColor: t.border }]}>
@@ -133,7 +152,9 @@ function StepRow({ title, on, onPress }: { title: string; on: boolean; onPress: 
 
 const styles = StyleSheet.create({
   card: { borderRadius: radius.md, borderWidth: 1, marginBottom: 10, overflow: 'hidden' },
-  head: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingVertical: 12, paddingHorizontal: 14 },
+  head: { flexDirection: 'row', alignItems: 'flex-start', paddingVertical: 12, paddingLeft: 14, paddingRight: 10 },
+  headPressable: { flex: 1, flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+  star: { padding: 4, marginLeft: 8, marginTop: 1 },
   check: { borderRadius: 6, borderWidth: 2, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
   meta: { flexDirection: 'row', alignItems: 'center', gap: 5, marginBottom: 3, flexWrap: 'wrap' },
   kind: { fontSize: 11, fontWeight: '800', textTransform: 'uppercase', letterSpacing: 0.5 },

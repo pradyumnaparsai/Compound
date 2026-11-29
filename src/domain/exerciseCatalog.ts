@@ -43,6 +43,8 @@ const ROWS: Row[] = [
   ['front-squat', 'Front Squat', 'weight_reps', 'quads', 'barbell', ['glutes']],
   ['goblet-squat', 'Goblet Squat', 'weight_reps', 'quads', 'kettlebell', ['glutes']],
   ['leg-press', 'Leg Press', 'weight_reps', 'quads', 'machine', ['glutes']],
+  ['leg-adduction', 'Leg Adduction', 'weight_reps', 'other', 'machine'],
+  ['leg-abduction', 'Leg Abduction', 'weight_reps', 'other', 'machine'],
   ['romanian-deadlift', 'Romanian Deadlift', 'weight_reps', 'hamstrings', 'barbell', ['glutes', 'lower_back']],
   ['walking-lunge', 'Walking Lunge', 'weight_reps', 'quads', 'dumbbell', ['glutes']],
   ['bulgarian-split-squat', 'Bulgarian Split Squat', 'weight_reps', 'quads', 'dumbbell', ['glutes']],

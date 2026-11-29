@@ -22,7 +22,7 @@ const load = () => {
   return usePrepStore;
 };
 
-const items = PREP_PLAN.find((d) => d.date === '2026-11-28')!.items;
+const items = PREP_PLAN.find((d) => d.date === '2026-12-05')!.items;
 const lld = items.find((i) => i.kind === 'lld')!;
 const dsa = items.find((i) => i.kind === 'dsa')!;
 
@@ -47,6 +47,14 @@ describe('prep store persistence', () => {
     const { checked } = store.getState();
     expect(itemDone(dsa, checked)).toBe(true);
     expect(itemDone(items.filter((i) => i.kind === 'dsa')[1], checked)).toBe(false);
+  });
+
+  it('keeps a starred DSA question in the revision list after reload', async () => {
+    const store = load();
+    await store.getState().load();
+    await store.getState().toggleStar(dsa);
+    await store.getState().load();
+    expect(store.getState().starred).toEqual(new Set([dsa.id]));
   });
 
   it('checking a multi-step item ticks every step; tapping again clears them all', async () => {

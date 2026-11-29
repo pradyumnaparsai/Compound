@@ -1,4 +1,4 @@
-/** Static content of the switch-prep plan (Nov 16, 2026 – Jan 12, 2027; Nov 18-27 rescheduled). Scheduling lives in `prepPlan.ts`. */
+/** Static content of the switch-prep plan (Nov 16, 2026 – Jan 19, 2027; Nov 18-Dec 4 rescheduled). Scheduling lives in `prepPlan.ts`. */
 
 export type Problem = { title: string; pattern: string };
 

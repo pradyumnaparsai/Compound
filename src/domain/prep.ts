@@ -5,6 +5,33 @@ import { PREP_END, PREP_PLAN, PREP_START, type PrepDay, type PrepItem } from './
 /** Keys of everything checked off: step ids, or the item id for items without steps. */
 export type Checked = ReadonlySet<string>;
 
+/** Settings key containing the JSON array of starred DSA question ids. */
+export const PREP_STARRED_KEY = 'prep_starred';
+
+/** Parses persisted starred question ids without allowing malformed settings to break Switch prep. */
+export function parsePrepStarred(raw: string | null | undefined): ReadonlySet<string> {
+  if (!raw) return new Set();
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return new Set(Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === 'string') : []);
+  } catch {
+    return new Set();
+  }
+}
+
+/** Stable, deterministic representation for the starred question setting. */
+export function serializePrepStarred(ids: ReadonlySet<string>): string {
+  return JSON.stringify([...ids].sort());
+}
+
+/** Pure toggle used by the prep store and its persistence tests. */
+export function togglePrepStar(starred: ReadonlySet<string>, id: string): Set<string> {
+  const next = new Set(starred);
+  if (next.has(id)) next.delete(id);
+  else next.add(id);
+  return next;
+}
+
 /** Unfinished items from at most this many previous days roll over into today. */
 export const CARRY_DAYS = 3;
 
