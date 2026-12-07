@@ -40,12 +40,14 @@ describe('plan calendar', () => {
 
   it('only has DSA and LLD items: no HLD, fundamentals, behavioral, mock or revision', () => {
     expect(new Set(items.map((i) => i.kind))).toEqual(new Set(['dsa', 'lld']));
-    expect(items.filter((i) => /mock|revision|revisit|STAR|HLD|fundamentals|drill|weekend extra/i.test(`${i.title} ${i.badge ?? ''}`))).toEqual([]);
+    expect(items.filter((i) => /mock|revision|revisit|STAR|HLD|fundamentals|drill/i.test(`${i.title} ${i.badge ?? ''}`))).toEqual([]);
   });
 
-  it('gives every day exactly 2 DSA problems and 1 LLD session', () => {
+  it('gives every weekday 2 DSA problems and 1 LLD session, and every weekend day a third DSA problem', () => {
     for (const d of PREP_PLAN) {
-      expect(d.items.map((i) => i.kind)).toEqual(['dsa', 'dsa', 'lld']);
+      const dow = new Date(`${d.date}T00:00:00Z`).getUTCDay();
+      const weekend = dow === 0 || dow === 6;
+      expect([d.date, d.items.map((i) => i.kind)]).toEqual([d.date, weekend ? ['dsa', 'dsa', 'dsa', 'lld'] : ['dsa', 'dsa', 'lld']]);
     }
   });
 
@@ -53,7 +55,7 @@ describe('plan calendar', () => {
     const ids = PREP_PLAN.flatMap((d) => d.items.flatMap((i) => [i.id, ...i.steps.map((s) => s.id)]));
     expect(new Set(ids).size).toBe(ids.length);
     const slots = new Set(items.map((i) => i.id.split('.')[1]));
-    expect(slots).toEqual(new Set(['p1', 'p2', 'ld']));
+    expect(slots).toEqual(new Set(['p1', 'p2', 'p3', 'ld']));
   });
 
   it('numbers calendar weeks from Dec 7', () => {
@@ -69,9 +71,30 @@ describe('DSA content', () => {
   const dsa = PREP_PLAN.flatMap((d) => d.items.filter((i) => i.kind === 'dsa').map((i) => ({ ...i, date: d.date })));
   const topicOf = (date: string) => day(date).focus.split(' · ')[0];
 
-  it('schedules 64 distinct problems', () => {
-    expect(dsa).toHaveLength(64);
-    expect(new Set(dsa.map((i) => i.title)).size).toBe(64);
+  it('schedules 72 distinct problems: 64 weekday ones plus 8 weekend extras', () => {
+    expect(dsa).toHaveLength(72);
+    expect(new Set(dsa.map((i) => i.title)).size).toBe(72);
+    expect(dsa.filter((i) => i.badge?.includes('Weekend extra'))).toHaveLength(8);
+  });
+
+  it('puts one weekend extra on each of the 8 weekend days, after what it builds on', () => {
+    const extras = dsa.filter((i) => i.badge?.includes('Weekend extra')).map((i) => [i.date, i.title]);
+    expect(extras).toEqual([
+      ['2026-12-12', 'Implement Trie (Prefix Tree)'],
+      ['2026-12-13', 'Recover Binary Search Tree'],
+      ['2026-12-19', 'Perfect Squares'],
+      ['2026-12-20', 'Maximum Subarray'],
+      ['2026-12-26', 'Palindrome Partitioning II'],
+      ['2026-12-27', 'Jump Game'],
+      ['2027-01-02', 'Accounts Merge'],
+      ['2027-01-03', 'Path With Minimum Effort'],
+    ]);
+    const date = (title: string) => dsa.find((i) => i.title === title)!.date;
+    // DSU and Dijkstra are taught before the extras that use them.
+    expect(date('Number of Provinces') <= date('Accounts Merge')).toBe(true);
+    expect(date('Network Delay Time') <= date('Path With Minimum Effort')).toBe(true);
+    expect(date('Coin Change') <= date('Perfect Squares')).toBe(true);
+    expect(date('Validate Binary Search Tree') <= date('Recover Binary Search Tree')).toBe(true);
   });
 
   it('does Trees (22) first, then DP (28), then Graphs (14) last', () => {
@@ -108,6 +131,10 @@ describe('DSA content', () => {
       'Burst Balloons',
       // graphs
       'Number of Islands',
+      'Accounts Merge',
+      'Path With Minimum Effort',
+      'Implement Trie (Prefix Tree)',
+      'Maximum Subarray',
       'Course Schedule II',
       'Network Delay Time',
       'Word Ladder',
@@ -220,10 +247,11 @@ describe('plan load', () => {
     expect(items.every((i) => Number.isInteger(i.minutes) && i.minutes > 0)).toBe(true);
   });
 
-  it('keeps every day realistic: 2 DSA problems (70 min) plus an evening of 75-150 min', () => {
+  it('keeps every day realistic: 70 min of DSA plus an evening of 75-150 min; weekend days add a 30 min extra', () => {
     for (const d of PREP_PLAN) {
       const min = dayMinutes(d);
-      expect([d.date, min >= 145 && min <= 220]).toEqual([d.date, true]);
+      const weekend = d.items.length === 4;
+      expect([d.date, min >= 145 && min <= (weekend ? 250 : 220)]).toEqual([d.date, true]);
     }
   });
 

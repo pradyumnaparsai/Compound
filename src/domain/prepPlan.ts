@@ -1,5 +1,5 @@
 import { addDays } from './date';
-import { DSA_DAYS, LLD_TOPICS, type LldPart, type LldTopic } from './prepContent';
+import { DSA_DAYS, LLD_TOPICS, WEEKEND_EXTRAS, type LldPart, type LldTopic } from './prepContent';
 
 export type PrepKind = 'dsa' | 'lld';
 
@@ -32,7 +32,7 @@ const START = '2026-12-07';
 const step = (itemId: string, i: number, title: string): PrepStep => ({ id: `${itemId}.${i + 1}`, title });
 
 function dsaItems(date: string, d: (typeof DSA_DAYS)[number]): PrepItem[] {
-  return d.problems.map((prob, k) => {
+  const core: PrepItem[] = d.problems.map((prob, k): PrepItem => {
     const id = `${date}.p${k + 1}`;
     return {
       id,
@@ -44,6 +44,18 @@ function dsaItems(date: string, d: (typeof DSA_DAYS)[number]): PrepItem[] {
       steps: [],
     };
   });
+  const x = WEEKEND_EXTRAS[date];
+  if (!x) return core;
+  const extra: PrepItem = {
+    id: `${date}.p3`,
+    kind: 'dsa',
+    title: x.title,
+    detail: x.pattern,
+    badge: `${d.topic} · Weekend extra · 30 min`,
+    minutes: 30,
+    steps: [],
+  };
+  return [...core, extra];
 }
 
 const PART_MINUTES: Record<LldPart, number> = { design: 75, code: 100, full: 150, extend: 90 };

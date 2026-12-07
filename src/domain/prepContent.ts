@@ -41,15 +41,30 @@ export const DSA_DAYS: DsaDay[] = [
   day('DP', p('Burst Balloons', 'Interval DP'), p('Minimum Cost to Cut a Stick', 'Interval DP')),
   day('DP', p('Russian Doll Envelopes', 'Sorting + LIS with Binary Search'), p('Regular Expression Matching', '2D DP on patterns')),
   day('DP', p('Partition to K Equal Sum Subsets', 'Bitmask DP / backtracking'), p('Longest Valid Parentheses', '1D DP / Stack')),
-  // Graphs (14)
+  // Graphs (14). DSU and Dijkstra come first so the two weekend extras (Accounts Merge, Path With Minimum Effort) build on them.
   day('Graphs', p('Number of Islands', 'Grid DFS / BFS'), p('Clone Graph', 'Graph DFS / BFS + HashMap')),
-  day('Graphs', p('Rotting Oranges', 'Multi-source BFS'), p('Pacific Atlantic Water Flow', 'Reverse multi-source DFS / BFS')),
-  day('Graphs', p('Course Schedule II', 'Topological sort + cycle detection'), p('Alien Dictionary', 'Topological sort')),
   day('Graphs', p('Number of Provinces', 'DSU (path compression + union by size)'), p('Redundant Connection', 'DSU cycle detection')),
   day('Graphs', p('Network Delay Time', 'Dijkstra'), p('Cheapest Flights Within K Stops', 'Modified shortest path (Bellman-Ford / BFS)')),
+  day('Graphs', p('Rotting Oranges', 'Multi-source BFS'), p('Pacific Atlantic Water Flow', 'Reverse multi-source DFS / BFS')),
+  day('Graphs', p('Course Schedule II', 'Topological sort + cycle detection'), p('Alien Dictionary', 'Topological sort')),
   day('Graphs', p('Word Ladder', 'BFS on implicit graph'), p('Evaluate Division', 'Weighted graph traversal')),
   day('Graphs', p('Is Graph Bipartite?', 'Graph coloring (BFS / DFS)'), p('Min Cost to Connect All Points', 'MST (Prim / Kruskal)')),
 ];
+
+/**
+ * A third problem on each weekend day (the user's choice: weekends can take more). Chosen for the most-asked patterns the
+ * two weekday slots could not hold; each sits after the weekday topics it builds on.
+ */
+export const WEEKEND_EXTRAS: Record<string, Problem> = {
+  '2026-12-12': p('Implement Trie (Prefix Tree)', 'Trie'),
+  '2026-12-13': p('Recover Binary Search Tree', 'Inorder property of a BST'),
+  '2026-12-19': p('Perfect Squares', 'Unbounded knapsack (after Coin Change)'),
+  '2026-12-20': p('Maximum Subarray', "Kadane's algorithm (warm-up for Maximum Product Subarray)"),
+  '2026-12-26': p('Palindrome Partitioning II', 'Palindrome DP + partition DP'),
+  '2026-12-27': p('Jump Game', 'Greedy / 1D DP'),
+  '2027-01-02': p('Accounts Merge', 'DSU on strings'),
+  '2027-01-03': p('Path With Minimum Effort', 'Dijkstra on a grid'),
+};
 
 export type LldPart = 'design' | 'code' | 'full' | 'extend';
 
