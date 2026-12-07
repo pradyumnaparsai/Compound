@@ -3,6 +3,12 @@
 Each release lists only what changed since the previous release. `npm run release` publishes the matching
 `## v<version>` section as the GitHub release notes.
 
+## v1.35.0 — 2026-12-07
+### Changed
+- **Switch prep replaced with a focused Dec 7 – Jan 7 plan.** Every morning: 2 DSA problems (22 trees, 28 DP, 14 graphs last). Every evening: one LLD session through your list, Parking Lot to Food Delivery, with the pattern and the Java concepts to pick up while coding. Weekdays split a topic into design then code; weekends hold longer sessions.
+### Removed
+- HLD, fundamentals, behavioral, mock, revision and weekend-extra items, the rest days and the old Nov 16 – Jan 19 schedule. Old checks stay in the database but no longer show; the streak starts fresh.
+
 ## v1.34.0 — 2026-11-29
 ### Added
 - **Revision stars for Switch prep.** Star DSA questions from the checklist and open the persistent Revision list from the top-right corner.
