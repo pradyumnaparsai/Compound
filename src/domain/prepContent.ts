@@ -1,211 +1,253 @@
-/** Static content of the switch-prep plan (Nov 16, 2026 – Jan 19, 2027; Nov 18-Dec 4 rescheduled). Scheduling lives in `prepPlan.ts`. */
+/** Static content of the switch-prep plan (Dec 7, 2026 – Jan 7, 2027): DSA problems and LLD topics. Scheduling lives in `prepPlan.ts`. */
 
 export type Problem = { title: string; pattern: string };
 
-export type DsaWeek = { title: string; core: Problem[]; ext: Problem[] };
+export type DsaTopic = 'Trees' | 'DP' | 'Graphs';
 
-/** Six study weeks; 8 core problems + 2 extension/revision slots each (5 practice days x 2 attempts). */
-export const DSA_WEEKS: DsaWeek[] = [
-  {
-    title: 'Arrays, hashing, prefix sums, two pointers, sliding window',
-    core: [
-      { title: 'Subarray Sum Equals K', pattern: 'Prefix Sum + HashMap' },
-      { title: 'Longest Consecutive Sequence', pattern: 'Hashing' },
-      { title: 'Product of Array Except Self', pattern: 'Prefix/Suffix' },
-      { title: 'Top K Frequent Elements', pattern: 'Heap / Bucket Sort' },
-      { title: 'Longest Substring Without Repeating Characters', pattern: 'Sliding Window' },
-      { title: 'Minimum Window Substring', pattern: 'Variable Sliding Window' },
-      { title: 'Sliding Window Maximum', pattern: 'Monotonic Deque' },
-      { title: 'Count Subarrays with At Most K Distinct Elements', pattern: 'Sliding Window + HashMap' },
-    ],
-    ext: [
-      { title: '3Sum', pattern: 'Two Pointers' },
-      { title: 'Trapping Rain Water', pattern: 'Two Pointers / Stack' },
-    ],
-  },
-  {
-    title: 'Binary search, monotonic stack, linked lists, tries',
-    core: [
-      { title: 'Search in Rotated Sorted Array', pattern: 'Binary Search' },
-      { title: 'Koko Eating Bananas', pattern: 'Binary Search on Answer' },
-      { title: 'Reorder List', pattern: 'Linked List: Find Middle + Reverse + Merge' },
-      { title: 'Meeting Rooms II', pattern: 'Sorting + Heap' },
-      { title: 'Next Greater Element I', pattern: 'Monotonic Stack' },
-      { title: 'Largest Rectangle in Histogram', pattern: 'Monotonic Stack' },
-      { title: 'Merge k Sorted Lists', pattern: 'Heap / Divide and Conquer' },
-      { title: 'Implement Trie', pattern: 'Trie' },
-    ],
-    ext: [
-      { title: 'Reverse Nodes in k-Group', pattern: 'Linked List' },
-      { title: 'Median of Two Sorted Arrays', pattern: 'Binary Search' },
-    ],
-  },
-  {
-    title: 'Trees, BSTs, heaps, BFS and DFS',
-    core: [
-      { title: 'Validate Binary Search Tree', pattern: 'BST / Tree DFS with Bounds' },
-      { title: 'Lowest Common Ancestor of a Binary Tree', pattern: 'Tree DFS' },
-      { title: 'Binary Tree Maximum Path Sum', pattern: 'Tree DP' },
-      { title: 'Serialize and Deserialize Binary Tree', pattern: 'Tree Design' },
-      { title: 'Number of Islands', pattern: 'Graph / Grid DFS' },
-      { title: 'Rotting Oranges', pattern: 'Multi-source BFS' },
-      { title: 'Clone Graph', pattern: 'Graph DFS/BFS' },
-      { title: 'Find Median from Data Stream', pattern: 'Two Heaps' },
-    ],
-    ext: [
-      { title: 'Word Ladder', pattern: 'BFS' },
-      { title: 'Kth Smallest Element in a BST', pattern: 'BST / Inorder (+ follow-up: frequent updates)' },
-    ],
-  },
-  {
-    title: 'Advanced graphs, topological sort, shortest paths, DSU, backtracking',
-    core: [
-      { title: 'Course Schedule II', pattern: 'Topological Sort' },
-      { title: 'Alien Dictionary', pattern: 'Topological Sort' },
-      { title: 'Network Delay Time', pattern: 'Dijkstra' },
-      { title: 'Cheapest Flights Within K Stops', pattern: 'Modified Shortest Path' },
-      { title: 'Number of Provinces', pattern: 'DSU (path compression + union by size/rank)' },
-      { title: 'Accounts Merge', pattern: 'DSU' },
-      { title: 'Evaluate Division', pattern: 'Graph Traversal' },
-      { title: 'Word Search', pattern: 'Backtracking' },
-    ],
-    ext: [
-      { title: 'Permutations', pattern: 'Backtracking' },
-      { title: 'Combination Sum', pattern: 'Backtracking' },
-    ],
-  },
-  {
-    title: 'Dynamic programming',
-    core: [
-      { title: 'House Robber II', pattern: '1D DP' },
-      { title: 'Coin Change', pattern: 'Unbounded Knapsack' },
-      { title: 'Longest Increasing Subsequence', pattern: 'DP + Binary Search' },
-      { title: 'Word Break', pattern: 'String DP' },
-      { title: 'Longest Common Subsequence', pattern: '2D DP' },
-      { title: 'Edit Distance', pattern: '2D DP' },
-      { title: 'Unique Paths II', pattern: 'Grid DP' },
-      { title: 'Target Sum', pattern: 'Knapsack / DP' },
-    ],
-    ext: [
-      { title: 'Partition Equal Subset Sum', pattern: 'Knapsack' },
-      { title: 'House Robber III', pattern: 'Tree DP' },
-    ],
-  },
-  {
-    title: 'Greedy, intervals, tries + backtracking and strings',
-    core: [
-      { title: 'Gas Station', pattern: 'Greedy' },
-      { title: 'Jump Game II', pattern: 'Greedy' },
-      { title: 'Insert Interval', pattern: 'Intervals' },
-      { title: 'Non-overlapping Intervals', pattern: 'Greedy' },
-      { title: 'Word Search II', pattern: 'Trie + Backtracking' },
-      { title: 'Spiral Matrix', pattern: 'Matrix' },
-      { title: 'Reorganize String', pattern: 'Heap / Greedy' },
-      { title: 'Longest Palindromic Substring', pattern: 'Expand Around Center / String DP' },
-    ],
-    ext: [
-      { title: 'Time Based Key-Value Store', pattern: 'Binary Search / Design' },
-      { title: 'Design Hit Counter', pattern: 'Design' },
-    ],
-  },
+export type DsaDay = { topic: DsaTopic; problems: [Problem, Problem] };
+
+const day = (topic: DsaTopic, a: Problem, b: Problem): DsaDay => ({ topic, problems: [a, b] });
+const p = (title: string, pattern: string): Problem => ({ title, pattern });
+
+/**
+ * One entry per day, two problems each (morning slot): 11 days of trees, 14 of DP, then 7 of graphs
+ * (last, so graphs are the part to trim if time runs short).
+ */
+export const DSA_DAYS: DsaDay[] = [
+  // Trees (22)
+  day('Trees', p('Binary Tree Inorder Traversal', 'Traversal: iterative with a stack'), p('Binary Tree Level Order Traversal', 'BFS by levels')),
+  day('Trees', p('Binary Tree Right Side View', 'BFS / DFS by depth'), p('Binary Tree Zigzag Level Order Traversal', 'BFS + direction toggle')),
+  day('Trees', p('Diameter of Binary Tree', 'Tree DFS: height + global answer'), p('Subtree of Another Tree', 'Tree matching')),
+  day('Trees', p('Path Sum II', 'DFS + backtracking'), p('Count Good Nodes in Binary Tree', 'DFS carrying state')),
+  day('Trees', p('Lowest Common Ancestor of a Binary Tree', 'Tree DFS'), p('Lowest Common Ancestor of a Binary Search Tree', 'BST property')),
+  day('Trees', p('Validate Binary Search Tree', 'DFS with bounds'), p('Kth Smallest Element in a BST', 'Inorder traversal')),
+  day('Trees', p('Construct Binary Tree from Preorder and Inorder Traversal', 'Divide and conquer + HashMap'), p('Flatten Binary Tree to Linked List', 'Reverse preorder / Morris')),
+  day('Trees', p('Binary Tree Maximum Path Sum', 'Tree DP'), p('Path Sum III', 'Prefix Sum + HashMap on a tree')),
+  day('Trees', p('Serialize and Deserialize Binary Tree', 'Tree design: preorder with null markers'), p('All Nodes Distance K in Binary Tree', 'Tree to graph + BFS')),
+  day('Trees', p('Vertical Order Traversal of a Binary Tree', 'BFS + sort by (column, row, value)'), p('Binary Search Tree Iterator', 'Controlled inorder / design')),
+  day('Trees', p('Delete Node in a BST', 'BST recursion'), p('House Robber III', 'Tree DP')),
+  // DP (28)
+  day('DP', p('House Robber', '1D DP'), p('Decode Ways', '1D DP on strings')),
+  day('DP', p('Coin Change', 'Unbounded knapsack: min coins'), p('Coin Change II', 'Unbounded knapsack: count ways')),
+  day('DP', p('Longest Increasing Subsequence', 'DP + Binary Search'), p('Maximum Product Subarray', 'DP tracking min and max')),
+  day('DP', p('Word Break', 'String DP'), p('Partition Equal Subset Sum', '0/1 Knapsack')),
+  day('DP', p('Target Sum', 'Knapsack / subset sum'), p('Ones and Zeroes', '2D 0/1 knapsack')),
+  day('DP', p('Unique Paths II', 'Grid DP'), p('Minimum Path Sum', 'Grid DP')),
+  day('DP', p('Maximal Square', 'Grid DP'), p('Triangle', 'DP with space optimisation')),
+  day('DP', p('Longest Common Subsequence', '2D DP'), p('Edit Distance', '2D DP')),
+  day('DP', p('Longest Palindromic Subsequence', 'Interval / string DP'), p('Palindromic Substrings', 'Expand around center / string DP')),
+  day('DP', p('Distinct Subsequences', '2D string DP'), p('Interleaving String', '2D string DP')),
+  day('DP', p('Best Time to Buy and Sell Stock with Cooldown', 'State-machine DP'), p('Best Time to Buy and Sell Stock IV', 'State-machine DP (k transactions)')),
+  day('DP', p('Burst Balloons', 'Interval DP'), p('Minimum Cost to Cut a Stick', 'Interval DP')),
+  day('DP', p('Russian Doll Envelopes', 'Sorting + LIS with Binary Search'), p('Regular Expression Matching', '2D DP on patterns')),
+  day('DP', p('Partition to K Equal Sum Subsets', 'Bitmask DP / backtracking'), p('Longest Valid Parentheses', '1D DP / Stack')),
+  // Graphs (14)
+  day('Graphs', p('Number of Islands', 'Grid DFS / BFS'), p('Clone Graph', 'Graph DFS / BFS + HashMap')),
+  day('Graphs', p('Rotting Oranges', 'Multi-source BFS'), p('Pacific Atlantic Water Flow', 'Reverse multi-source DFS / BFS')),
+  day('Graphs', p('Course Schedule II', 'Topological sort + cycle detection'), p('Alien Dictionary', 'Topological sort')),
+  day('Graphs', p('Number of Provinces', 'DSU (path compression + union by size)'), p('Redundant Connection', 'DSU cycle detection')),
+  day('Graphs', p('Network Delay Time', 'Dijkstra'), p('Cheapest Flights Within K Stops', 'Modified shortest path (Bellman-Ford / BFS)')),
+  day('Graphs', p('Word Ladder', 'BFS on implicit graph'), p('Evaluate Division', 'Weighted graph traversal')),
+  day('Graphs', p('Is Graph Bipartite?', 'Graph coloring (BFS / DFS)'), p('Min Cost to Connect All Points', 'MST (Prim / Kruskal)')),
 ];
 
-export type Exercise = { name: string; concepts: string };
+export type LldPart = 'design' | 'code' | 'full' | 'extend';
 
-/** One Java implementation exercise per week, spread over two days (design, then implementation). */
-export const LLD: Exercise[] = [
-  { name: 'Rate Limiter', concepts: 'Token Bucket, Sliding Window, Strategy, thread safety' },
+export type LldTopic = {
+  name: string;
+  /** Design patterns and ideas the exercise is about. */
+  patterns: string;
+  /** Java concepts picked up while coding it (learned on the fly, not up front). */
+  java: string;
+  designFocus: string;
+  codeFocus: string;
+  extensions: string;
+  /** Sessions in order: one evening each. 'full' is a single longer weekend session covering design and code. */
+  parts: LldPart[];
+  /** Checklist of the 'extend' session (only topics with that part). */
+  extendSteps?: string[];
+};
+
+/**
+ * Evening topics, in practice order. Weekday topics take two evenings (design, then code); the single-session
+ * ones ('full') land on weekends. 32 sessions in total, one per day from Dec 7 to Jan 7.
+ */
+export const LLD_TOPICS: LldTopic[] = [
+  {
+    name: 'Parking Lot',
+    patterns: 'Strategy (pricing, spot allocation), Factory, Singleton',
+    java: 'interfaces, enums, abstract classes, static factory methods, enum/holder Singleton, java.time Duration',
+    designFocus: 'Vehicle, spot and ticket model; entry/exit flow; where Strategy plugs in',
+    codeFocus: 'PricingStrategy and SpotAllocationStrategy implementations, VehicleFactory, ParkingLot singleton',
+    extensions: 'multiple floors, EV spots, concurrent entry gates',
+    parts: ['design', 'code'],
+  },
+  {
+    name: 'Splitwise',
+    patterns: 'Strategy (equal / exact / percent splits), balance tracking, debt simplification',
+    java: 'HashMap and TreeMap, BigDecimal for money, PriorityQueue, streams, custom exceptions',
+    designFocus: 'Users, expenses, splits and the balance sheet model',
+    codeFocus: 'Split strategies that validate totals; simplify debts greedily with two heaps',
+    extensions: 'groups, currencies, editing and deleting expenses',
+    parts: ['design', 'code'],
+  },
+  {
+    name: 'LRU Cache',
+    patterns: 'HashMap + doubly linked list, O(1) get/put',
+    java: 'generics, private static nested Node class, LinkedHashMap(accessOrder) as the shortcut',
+    designFocus: 'get/put/evict flow; head and tail sentinel nodes',
+    codeFocus: 'Generic LRUCache<K, V> with O(1) get, put and eviction',
+    extensions: 'TTL expiry, eviction listener',
+    parts: ['full'],
+  },
+  {
+    name: 'LFU Cache',
+    patterns: 'Frequency buckets of LinkedHashSet, min-frequency tracking',
+    java: 'LinkedHashSet, nested maps, bounded generics',
+    designFocus: 'key to value, key to frequency and frequency to keys maps; how min-frequency moves',
+    codeFocus: 'O(1) LFUCache that breaks frequency ties by recency',
+    extensions: 'LRU vs LFU: scan resistance and memory cost',
+    parts: ['full'],
+  },
   {
     name: 'Thread-safe LRU Cache',
-    concepts: 'HashMap + doubly linked list, O(1) ops. get() reorders the list, so lock it as a write (synchronized / one ReentrantLock)',
+    patterns: 'Locking: get() reorders the list, so it is a write',
+    java: 'synchronized, ReentrantLock with try/finally, ReadWriteLock (and why it fails here), ConcurrentHashMap, ExecutorService',
+    designFocus: 'Which operations mutate shared state; lock granularity (one lock vs striping)',
+    codeFocus: 'Single-lock LRUCache plus a multi-threaded stress test',
+    extensions: 'lock striping, buffered reads',
+    parts: ['full'],
   },
-  { name: 'Logger Library', concepts: 'Log levels, appenders, formatting, async logging, extensibility' },
-  { name: 'BNPL / Order Management System', concepts: 'Credit limits, orders, payments, concurrency, exceptions' },
-  { name: 'BookMyShow / Seat Booking', concepts: 'Seat holds, TTL, booking state, concurrency, double booking' },
-  { name: 'In-memory Pub-Sub Queue', concepts: 'Producer-consumer, topics, subscribers, offsets, worker threads' },
-];
-
-export const LLD_DAY1: string[] = [
-  'Clarify requirements',
-  'Identify entities and responsibilities',
-  'Define interfaces and APIs',
-  'Draw class relationships',
-  'Pick patterns only where they genuinely help',
-];
-
-export const LLD_DAY2: string[] = [
-  'Write complete working Java code',
-  'Add meaningful test cases',
-  'Handle invalid inputs and failures',
-  'Add concurrency where necessary',
-  'Discuss extensions and trade-offs',
-];
-
-/** One deep architecture exercise per week, spread over two days (stages 1-4, then 5-8). */
-export const HLD: Exercise[] = [
-  { name: 'Distributed Rate Limiter / API Gateway', concepts: 'Redis, Lua atomicity, distributed coordination, fail-open/closed' },
-  { name: 'E-commerce Order & Inventory / Flash Sale', concepts: 'Stock consistency, locking, Saga, outbox, preventing overselling' },
-  { name: 'High-throughput Notification System', concepts: 'Kafka, fan-out, retries, DLQ, provider throttling' },
-  { name: 'Chat System (WhatsApp / Slack)', concepts: 'WebSockets, ordering, persistence, delivery guarantees' },
-  { name: 'Payment Gateway / UPI Ledger', concepts: 'ACID, double-entry bookkeeping, idempotency, reconciliation' },
-  { name: 'Ride-Hailing / Proximity Service', concepts: 'Geohashing, S2, QuadTrees, location ingestion, Redis Geo' },
-];
-
-export const HLD_DAY1: string[] = [
-  'Requirements and assumptions',
-  'Functional and non-functional requirements',
-  'Capacity estimation',
-  'API contracts and database schema',
-];
-
-export const HLD_DAY2: string[] = [
-  'High-level architecture',
-  'Component-level design',
-  'Scaling bottlenecks',
-  'Consistency, failure modes and trade-offs',
-];
-
-export const LLD_DRILL_STEPS: string[] = [
-  'Clarify requirements and entities',
-  'Sketch interfaces and class relationships',
-  'Write the core code',
-  'Answer one concurrency or extension follow-up',
-];
-
-export const HLD_DRILL_STEPS: string[] = [
-  'Requirements and capacity estimate',
-  'API and schema',
-  'High-level architecture',
-  'Bottlenecks and trade-offs',
-];
-
-/** Backend fundamentals revision, one subject per week (30-45 min on the project/fundamentals day). */
-export const FUNDAMENTALS: { subject: string; areas: string }[] = [
-  { subject: 'Java', areas: 'Collections, JVM, garbage collection, synchronization, thread pools' },
-  { subject: 'Databases', areas: 'Indexes, transactions, isolation, row locks, deadlocks' },
   {
-    subject: 'Kafka',
-    areas: 'Partitions, consumer groups, ordering, retries, idempotency. Explain duplicates, consumer crashes, downstream failure recovery',
+    name: 'Vending Machine',
+    patterns: 'State pattern (Idle, HasMoney, Dispensing, OutOfStock)',
+    java: 'enums with behavior, one class per state behind an interface, EnumMap, polymorphism over switch',
+    designFocus: 'State diagram: states, events and legal transitions',
+    codeFocus: 'State classes, inventory, coin handling, refund and change',
+    extensions: 'maintenance mode, card payments',
+    parts: ['design', 'code'],
   },
-  { subject: 'Spring Boot', areas: 'DI, transactions, filters, REST, API versioning, exception handling' },
-  { subject: 'Distributed Systems', areas: 'Consistency, caching, replication, outbox, Saga, circuit breaker' },
-  { subject: 'Production Engineering', areas: 'Observability, incident response, debugging, RCA, reliability' },
-];
-
-/** Eight STAR stories; drafted two at a time from Dec 29 onwards. */
-export const STAR_STORIES: string[] = [
-  'Technically challenging project you owned',
-  'Production incident and root-cause analysis',
-  'Architectural decision you made',
-  'Disagreement with a stakeholder',
-  'Cross-team delivery',
-  'Mistake or failed approach',
-  'Mentoring a junior engineer',
-  'Measurable business impact',
-];
-
-export const MOCK_RETRO_STEPS: string[] = [
-  'Do the mock',
-  'Record knowledge gaps and missing edge cases / trade-offs',
-  'Record coding mistakes, communication and time-management issues',
+  {
+    name: 'ATM',
+    patterns: 'State + Chain of Responsibility (note dispensing)',
+    java: 'abstract handler chain, TreeMap<Integer, Integer> for denominations, immutable value objects',
+    designFocus: 'ATM states (idle, card inserted, PIN verified, transaction) and the dispenser chain',
+    codeFocus: 'Card/PIN flow states, 2000 to 500 to 100 dispenser chain, insufficient cash',
+    extensions: 'cash deposit, daily withdrawal limit',
+    parts: ['design', 'code'],
+  },
+  {
+    name: 'Elevator System',
+    patterns: 'State + Strategy (SCAN / LOOK scheduling), multiple elevators',
+    java: 'PriorityQueue / TreeSet for stops, enums, Runnable and threads for movement',
+    designFocus: 'Elevator states, request types, and a dispatcher choosing an elevator',
+    codeFocus: 'SCAN/LOOK stop scheduling and a dispatcher with a pluggable strategy for N elevators',
+    extensions: 'peak-hour strategy, overload, maintenance',
+    parts: ['design', 'code'],
+  },
+  {
+    name: 'Text Editor with Undo/Redo',
+    patterns: 'Command pattern with undo and redo stacks',
+    java: 'ArrayDeque as a stack, StringBuilder, command objects that remember their own state',
+    designFocus: 'Command interface, the document receiver, undo/redo stack rules',
+    codeFocus: 'Insert, delete and replace commands with undo and redo (new edit clears redo)',
+    extensions: 'macro / batched commands, bounded history',
+    parts: ['full'],
+  },
+  {
+    name: 'In-memory File System',
+    patterns: 'Composite pattern (file / directory), recursion',
+    java: 'abstract classes, TreeMap for sorted listing, recursion, path parsing with split',
+    designFocus: 'FileSystemNode with File and Directory composites; path resolution',
+    codeFocus: 'mkdir, create file, ls, size, search and delete using recursion',
+    extensions: 'permissions, symlinks, glob search',
+    parts: ['design', 'code'],
+  },
+  {
+    name: 'Logger Framework',
+    patterns: 'Singleton, Observer (appenders), log levels, optional async logging',
+    java: 'enum ordinal comparison, appender interface, BlockingQueue + background thread',
+    designFocus: 'Logger, LogLevel, Appender and Formatter; how one log call fans out',
+    codeFocus: 'Console and file appenders, level filtering, async logging through a BlockingQueue',
+    extensions: 'rolling files, per-package log levels',
+    parts: ['design', 'code'],
+  },
+  {
+    name: 'Notification System',
+    patterns: 'Strategy and Factory for channels, retry with backoff, templates',
+    java: 'ScheduledExecutorService, exponential backoff with jitter, placeholder templates, CompletableFuture',
+    designFocus: 'Channel interface, factory, templates and retry policy',
+    codeFocus: 'Email, SMS and push senders, template rendering, retry with exponential backoff',
+    extensions: 'priorities, user preferences, per-channel rate limits',
+    parts: ['design', 'code'],
+  },
+  {
+    name: 'Rate Limiter',
+    patterns: 'Token bucket, sliding window, per-user thread-safe maps',
+    java: 'ConcurrentHashMap.computeIfAbsent, AtomicLong vs synchronized per bucket, System.nanoTime',
+    designFocus: 'RateLimiter interface and the per-user state of each algorithm',
+    codeFocus: 'TokenBucket and SlidingWindow limiters, thread-safe per-user map, concurrent test',
+    extensions: 'fixed vs sliding window trade-offs, distributed version',
+    parts: ['full'],
+  },
+  {
+    name: 'Pub-Sub / Message Queue',
+    patterns: 'Producer-consumer, blocking queues, topic subscriptions',
+    java: 'BlockingQueue, ExecutorService, CopyOnWriteArrayList, queues vs wait/notify',
+    designFocus: 'Topic, message, publisher and subscriber; delivery guarantees',
+    codeFocus: 'Topic with a queue and worker thread per subscriber, publish and subscribe API',
+    extensions: 'offsets and replay, consumer groups, backpressure',
+    parts: ['design', 'code'],
+  },
+  {
+    name: 'Task Scheduler',
+    patterns: 'Priority queue, delayed execution, worker threads',
+    java: 'PriorityBlockingQueue, DelayQueue, ReentrantLock + Condition, thread pools, Future',
+    designFocus: 'Task, schedule time and priority, worker pool, ordering rules',
+    codeFocus: 'Delayed and recurring tasks, workers that wait until the next task is due',
+    extensions: 'cancellation, retries, cron-style recurrence',
+    parts: ['design', 'code'],
+  },
+  {
+    name: 'BookMyShow',
+    patterns: 'Seat locking, hold timeouts, booking state lifecycle, concurrency',
+    java: 'ConcurrentHashMap, one ReentrantLock per show, ScheduledExecutorService for expiry, Instant',
+    designFocus: 'Movie, show and seat model; booking states HELD, CONFIRMED, EXPIRED, CANCELLED',
+    codeFocus: 'Atomic seat hold with a TTL, confirm after payment, a no-double-booking test',
+    extensions: 'payment failures, waitlist, pricing tiers',
+    parts: ['design', 'code'],
+  },
+  {
+    name: 'Meeting Room Scheduler',
+    patterns: 'Interval overlap, conflict detection, room allocation',
+    java: 'TreeMap floorKey/ceilingKey, Comparator, PriorityQueue, java.time',
+    designFocus: 'Room, booking and interval model; allocation strategy',
+    codeFocus: 'Overlap check, book and cancel, find a free room with a TreeMap per room',
+    extensions: 'recurring meetings, capacity and amenity filters',
+    parts: ['full'],
+  },
+  {
+    name: 'Ride Sharing',
+    patterns: 'Strategy (driver matching, pricing), trip state lifecycle, Observer for updates',
+    java: 'enums with transitions, Observer interfaces, ConcurrentHashMap, synchronized assignment, Comparator',
+    designFocus: 'Rider, driver and trip model; states REQUESTED, MATCHED, STARTED, COMPLETED, CANCELLED',
+    codeFocus: 'MatchingStrategy (nearest driver), PricingStrategy and trip state transitions',
+    extensions: 'surge pricing, pooled rides',
+    parts: ['design', 'code', 'extend'],
+    extendSteps: [
+      'Observer notifications for rider and driver',
+      'Atomic driver assignment (no double booking)',
+      'Cancellation, timeout and surge pricing',
+      'Discuss extensions: pooled rides, ETA accuracy',
+    ],
+  },
+  {
+    name: 'Food Delivery',
+    patterns: 'Reuse Ride Sharing: Strategy for partner matching and pricing, order state lifecycle, Observer',
+    java: 'composition over inheritance, generics for a shared lifecycle, builders',
+    designFocus: 'Restaurant, menu, order and delivery partner on the Ride Sharing framework',
+    codeFocus: 'Order state lifecycle, delivery partner matching and ETA-based pricing',
+    extensions: 'batching orders, restaurant prep-time delays',
+    parts: ['full'],
+  },
 ];

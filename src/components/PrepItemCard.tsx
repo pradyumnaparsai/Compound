@@ -12,11 +12,6 @@ type IconName = React.ComponentProps<typeof Ionicons>['name'];
 const KIND: Record<PrepKind, { label: string; icon: IconName }> = {
   dsa: { label: 'DSA', icon: 'code-slash-outline' },
   lld: { label: 'LLD', icon: 'construct-outline' },
-  hld: { label: 'HLD', icon: 'git-network-outline' },
-  fundamentals: { label: 'Fundamentals', icon: 'book-outline' },
-  behavioral: { label: 'Behavioral', icon: 'chatbubbles-outline' },
-  mock: { label: 'Mock', icon: 'timer-outline' },
-  review: { label: 'Review', icon: 'refresh-outline' },
 };
 
 type Props = {
@@ -26,7 +21,7 @@ type Props = {
   onToggleStep: (stepId: string) => void;
   starred?: boolean;
   onToggleStar?: () => void;
-  /** e.g. "Carried over from Nov 16". */
+  /** e.g. "Carried over from Dec 7". */
   sub?: string;
 };
 

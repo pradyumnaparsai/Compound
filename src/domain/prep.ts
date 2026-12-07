@@ -71,8 +71,7 @@ export function toggleTarget(item: PrepItem, checked: Checked): { keys: string[]
 
 /**
  * What to show for `date`. Rollover only applies when viewing `today`: unfinished items from the last
- * few days come along, but never across a rest day (so the wedding break creates no catch-up debt)
- * and never mocks, which only make sense on their own day.
+ * few days come along, but never across a rest day (so a break creates no catch-up debt).
  */
 export function agendaFor(date: string, today: string, checked: Checked, plan: PrepDay[] = PREP_PLAN): PrepAgenda {
   const day = planDay(date, plan);
@@ -82,7 +81,7 @@ export function agendaFor(date: string, today: string, checked: Checked, plan: P
       const from = addDays(date, -i);
       const prev = planDay(from, plan);
       if (!prev || prev.rest) break;
-      const open = prev.items.filter((it) => it.kind !== 'mock' && !itemDone(it, checked));
+      const open = prev.items.filter((it) => !itemDone(it, checked));
       carried.unshift(...open.map((item) => ({ item, from })));
     }
   }
