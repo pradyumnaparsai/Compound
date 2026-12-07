@@ -3,6 +3,12 @@
 Each release lists only what changed since the previous release. `npm run release` publishes the matching
 `## v<version>` section as the GitHub release notes.
 
+## v1.36.0 — 2026-12-07
+### Added
+- **Weekend DSA extras.** A third problem on each of the 8 weekend days (30 min each): Implement Trie, Recover BST, Perfect Squares, Maximum Subarray, Palindrome Partitioning II, Jump Game, Accounts Merge and Path With Minimum Effort. The plan now has 72 DSA problems.
+### Changed
+- **Graph days reordered** so DSU (Jan 2) and Dijkstra (Jan 3) come before the weekend extras that use them; BFS, topological sort and the rest follow Jan 4–7.
+
 ## v1.35.0 — 2026-12-07
 ### Changed
 - **Switch prep replaced with a focused Dec 7 – Jan 7 plan.** Every morning: 2 DSA problems (22 trees, 28 DP, 14 graphs last). Every evening: one LLD session through your list, Parking Lot to Food Delivery, with the pattern and the Java concepts to pick up while coding. Weekdays split a topic into design then code; weekends hold longer sessions.
